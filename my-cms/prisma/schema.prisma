@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  AUTHOR
+}
+
+enum PostType {
+  INSIGHT
+  PROJECT
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CategoryType {
+  INSIGHT
+  PROJECT
+  SERVICE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(EDITOR)
+  avatarUrl    String?
+  isActive     Boolean  @default(true)
+  posts        Post[]
+  media        Media[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("gieo_users")
+}
+
+model Category {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  nameVi        String
+  nameEn        String
+  descriptionVi String?      @db.Text
+  descriptionEn String?      @db.Text
+  type          CategoryType @default(INSIGHT)
+  order         Int          @default(0)
+  posts         Post[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@map("gieo_categories")
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  r2Key        String   @unique
+  url          String   @db.Text
+  altVi        String?
+  altEn        String?
+  folder       String   @default("uploads")
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  posts        Post[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("gieo_media")
+}
+
+model Post {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  type            PostType   @default(INSIGHT)
+  status          PostStatus @default(DRAFT)
+  titleVi         String
+  titleEn         String
+  excerptVi       String?    @db.Text
+  excerptEn       String?    @db.Text
+  contentVi       String     @db.LongText
+  contentEn       String     @db.LongText
+  featuredImageId String?
+  featuredImage   Media?     @relation(fields: [featuredImageId], references: [id], onDelete: SetNull)
+  categoryId      String?
+  category        Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  authorId        String?
+  author          User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  clientName      String?
+  partnerName     String?
+  timeline        String?
+  location        String?
+  roleVi          String?
+  roleEn          String?
+  tags            String?
+  isFeatured      Boolean    @default(false)
+  publishedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([type, status])
+  @@index([categoryId])
+  @@map("gieo_posts")
+}
+
+model Inquiry {
+  id            String   @id @default(cuid())
+  fullName      String
+  company       String?
+  phone         String
+  email         String
+  services      String   @db.Text
+  budget        String?
+  timeline      String?
+  brief         String   @db.Text
+  attachmentUrl String?  @db.Text
+  consent       Boolean  @default(true)
+  status        String   @default("NEW")
+  createdAt     DateTime @default(now())
+
+  @@map("gieo_inquiries")
+}
+
+model JobApplication {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String
+  phone        String
+  position     String
+  cvUrl        String   @db.Text
+  portfolioUrl String?  @db.Text
+  about        String?  @db.Text
+  consent      Boolean  @default(true)
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+
+  @@map("gieo_job_applications")
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  valueVi   String   @db.Text
+  valueEn   String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@map("gieo_site_settings")
+}
