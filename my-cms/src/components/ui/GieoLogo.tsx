@@ -1,12 +1,23 @@
 import React from "react";
+import Image from "next/image";
 
 export function GieoLogo({
+  src,
   variant = "dark",
   className = "h-8 w-auto",
 }: {
+  src?: string;
   variant?: "dark" | "light";
   className?: string;
 }) {
+  if (src) {
+    return (
+      <span className={`relative inline-block w-36 shrink-0 ${className}`}>
+        <Image src={src} alt="GIEO & Partner" fill unoptimized className="object-contain object-left" />
+      </span>
+    );
+  }
+
   const textColor = variant === "light" ? "#FFFFFF" : "#050C19";
   return (
     <div className={`inline-flex items-center gap-2.5 ${className}`}>

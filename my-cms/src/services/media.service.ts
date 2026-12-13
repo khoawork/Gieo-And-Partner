@@ -13,7 +13,12 @@ const ALLOWED_MIME_TYPES = new Set([
   "video/webm",
   "video/ogg",
   "application/pdf",
+  "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/zip",
+  "application/x-zip-compressed",
 ]);
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB

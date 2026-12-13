@@ -1,7 +1,19 @@
+import { SERVICES_DATA } from "@/data/gieo-content";
+
 export interface PageSectionField {
   key: string;
   label: string;
-  type: "text" | "textarea" | "media_video" | "media_image" | "project_picker";
+  type:
+    | "text"
+    | "textarea"
+    | "media_video"
+    | "media_image"
+    | "media_file"
+    | "project_picker"
+    | "post_picker"
+    | "advisory_list"
+    | "ads_list"
+    | "services_list";
   defaultVi: string;
   defaultEn: string;
   group?: string;
@@ -30,13 +42,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "H01",
         label: "H01 · Đầu trang (Hero & Video)",
         fields: [
-          {
-            key: "badge",
-            label: "Dòng chữ nhỏ phía trên tiêu đề",
-            type: "text",
-            defaultVi: "GIEO & PARTNER • WEBSITE 2027",
-            defaultEn: "GIEO & PARTNER • WEBSITE 2027",
-          },
           {
             key: "title",
             label: "Tiêu đề hiển thị (H1)",
@@ -81,13 +86,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         label: "H02 · Đối tác sáng tạo & 3 Thông số",
         fields: [
           {
-            key: "eyebrow",
-            label: "Dòng chữ nhỏ phía trên",
-            type: "text",
-            defaultVi: "WE ARE GIEO — Đối tác sáng tạo của bạn",
-            defaultEn: "WE ARE GIEO — Your creative partner",
-          },
-          {
             key: "title",
             label: "Tiêu đề",
             type: "text",
@@ -123,13 +121,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         label: "H03 · Một tầm nhìn – Sáu năng lực",
         fields: [
           {
-            key: "eyebrow",
-            label: "Dòng chữ nhỏ",
-            type: "text",
-            defaultVi: "ONE VISION. SIX CAPABILITIES.",
-            defaultEn: "ONE VISION. SIX CAPABILITIES.",
-          },
-          {
             key: "title",
             label: "Tiêu đề",
             type: "text",
@@ -164,7 +155,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "H04",
         label: "H04 · Dự án nổi bật (Chọn tối đa 6 dự án)",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "FEATURED PROJECTS", defaultEn: "FEATURED PROJECTS" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "Dự án nổi bật", defaultEn: "Featured Projects" },
           {
             key: "description",
@@ -189,7 +179,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "H05",
         label: "H05 · Quy trình 6 bước (From Ideas to Impact)",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "FROM IDEAS TO IMPACT", defaultEn: "FROM IDEAS TO IMPACT" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "Từ ý tưởng đến giá trị", defaultEn: "From ideas to impact" },
           { key: "description", label: "Mô tả", type: "textarea", defaultVi: "Chúng tôi tiếp cận dự án theo một quy trình có mục tiêu, từ thấu hiểu nhu cầu đến đánh giá và phát triển kết quả.", defaultEn: "We follow a goal-driven process, from understanding needs to evaluating and developing outcomes." },
           { key: "step1Name", label: "Tên bước", type: "text", defaultVi: "Discover", defaultEn: "Discover", group: "Bước 01" },
@@ -210,7 +199,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "H06",
         label: "H06 · Tại sao chọn GIEO? (5 Nguyên tắc)",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "WHY GIEO?", defaultEn: "WHY GIEO?" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "Tại sao lựa chọn GIEO?", defaultEn: "Why choose GIEO?" },
           { key: "description", label: "Mô tả", type: "text", defaultVi: "Năm nguyên tắc cốt lõi chúng tôi theo đuổi trong mỗi dự án.", defaultEn: "The five guiding principles we pursue in every project." },
           { key: "item1", label: "Nguyên tắc 1", type: "text", defaultVi: "Tư duy sáng tạo tích hợp", defaultEn: "Integrated creative thinking", group: "5 Nguyên tắc cốt lõi" },
@@ -222,11 +210,11 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
       },
       {
         id: "H08",
-        label: "H08 · Tin tức & Góc nhìn mới",
+        label: "H08 · Tin tức & Góc nhìn mới (Chọn bài viết)",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "LATEST STORIES & INSIGHTS", defaultEn: "LATEST STORIES & INSIGHTS" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "Tin tức & Góc nhìn mới", defaultEn: "Latest Stories & Insights" },
           { key: "ctaLabel", label: "Nút Đọc thêm", type: "text", defaultVi: "Đọc thêm", defaultEn: "Explore insights" },
+          { key: "selectedInsightIds", label: "Chọn tối đa 3 bài viết hiển thị tại Trang chủ", type: "post_picker", defaultVi: "", defaultEn: "" },
         ],
       },
       {
@@ -269,7 +257,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "A01",
         label: "A01 · Đầu trang Giới thiệu",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "ABOUT GIEO & PARTNER", defaultEn: "ABOUT GIEO & PARTNER" },
           { key: "title", label: "Tiêu đề chính", type: "text", defaultVi: "EVERY IMPACT BEGINS WITH AN IDEA.", defaultEn: "EVERY IMPACT BEGINS WITH AN IDEA." },
           {
             key: "description",
@@ -293,26 +280,29 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "A02",
         label: "A02 & A03 · Chúng tôi là ai & Câu chuyện",
         fields: [
-          { key: "whoTitle", label: "A02 · Tiêu đề Chúng tôi là ai", type: "text", defaultVi: "Chúng tôi là ai?", defaultEn: "Multidisciplinary Creative Partner" },
+          { key: "whoTitle", label: "Tiêu đề", type: "text", defaultVi: "Chúng tôi là ai?", defaultEn: "Multidisciplinary Creative Partner", group: "A02 · Chúng tôi là ai?" },
+          { key: "whoImageUrl", label: "Ảnh minh họa bên phải (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A02 · Chúng tôi là ai?" },
           {
             key: "whoDesc",
-            label: "A02 · Nội dung Chúng tôi là ai",
+            label: "Nội dung",
             type: "textarea",
             defaultVi:
               "GIEO & Partner định hướng trở thành đối tác sáng tạo đa lĩnh vực, đồng hành cùng doanh nghiệp, tổ chức và cộng đồng trong xây dựng thương hiệu, truyền thông, kiến tạo trải nghiệm và phát huy giá trị văn hóa. Bằng cách kết hợp chiến lược, nghệ thuật, công nghệ và năng lực tổ chức, GIEO hướng đến giải pháp có tính ứng dụng cao và giá trị lâu dài.",
             defaultEn:
               "GIEO & Partner aims to be a multidisciplinary creative partner, working with businesses, organizations and communities on branding, communications, experiences and cultural value. By combining strategy, art, technology and delivery capabilities, we aim to develop practical solutions with lasting value.",
+            group: "A02 · Chúng tôi là ai?",
           },
-          { key: "whoImageUrl", label: "Ảnh minh họa thương hiệu (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
-          { key: "meaningTitle", label: "A03 · Tiêu đề Câu chuyện thương hiệu", type: "text", defaultVi: "Câu chuyện thương hiệu", defaultEn: "Our Brand Story" },
+          { key: "meaningTitle", label: "Tiêu đề", type: "text", defaultVi: "Câu chuyện thương hiệu", defaultEn: "Our Brand Story", group: "A03 · Câu chuyện thương hiệu" },
+          { key: "meaningImageUrl", label: "Ảnh minh họa bên trái (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A03 · Câu chuyện thương hiệu" },
           {
             key: "meaningDesc",
-            label: "A03 · Nội dung Câu chuyện thương hiệu",
+            label: "Nội dung",
             type: "textarea",
             defaultVi:
               "GIEO bắt nguồn từ hành động gieo một hạt giống để khởi đầu sự phát triển. Trong sáng tạo, đó là ý tưởng; trong kinh doanh, đó là cơ hội; trong cộng đồng, đó là giá trị được trao truyền. PARTNER thể hiện tinh thần đồng hành, hợp tác và cùng phát triển trên nền tảng tin cậy.",
             defaultEn:
               "GIEO takes its name from the act of sowing a seed to begin a journey of growth. In creativity, that seed is an idea; in business, an opportunity; in community, a value passed forward. PARTNER expresses a commitment to collaboration, trust and shared growth.",
+            group: "A03 · Câu chuyện thương hiệu",
           },
         ],
       },
@@ -333,7 +323,31 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
           { key: "titles", label: "Vai trò chuyên môn", type: "text", defaultVi: "Creative Designer | Creative Strategist | Event Organizer", defaultEn: "Creative Designer | Creative Strategist | Event Organizer", group: "A08 · Founder & Đội ngũ" },
           { key: "bio", label: "Mô tả", type: "textarea", defaultVi: "Định hướng chiến lược thương hiệu, phát triển hệ sinh thái sáng tạo và kết nối nguồn lực triển khai dự án.", defaultEn: "Guides brand strategy, creative ecosystem development and project resource coordination.", group: "A08 · Founder & Đội ngũ" },
           { key: "founderImageUrl", label: "Ảnh chân dung Founder (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A08 · Founder & Đội ngũ" },
-          { key: "profileImageUrl", label: "Ảnh Mockup Hồ sơ năng lực (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "profileImageUrl", label: "Ảnh Mockup Hồ sơ năng lực (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
+          { key: "profileFileUrl", label: "File Hồ sơ năng lực (PDF / DOCX - R2)", type: "media_file", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "branding",
+    name: "Nhận diện & Chính sách",
+    publicPath: "/privacy-policy",
+    sections: [
+      {
+        id: "BR01",
+        label: "BR01 · Chân trang & Tagline",
+        fields: [
+          { key: "tagline", label: "Tagline thương hiệu", type: "text", defaultVi: "GIEO & PARTNER – SOW IDEAS. GROW IMPACT.", defaultEn: "GIEO & PARTNER – SOW IDEAS. GROW IMPACT." },
+          { key: "footerDesc", label: "Mô tả chân trang", type: "textarea", defaultVi: "Đối tác sáng tạo và phát triển chiến lược. Đồng hành chuyển hóa ý tưởng thành chiến lược, sản phẩm, trải nghiệm và giá trị dài lâu.", defaultEn: "Your Creative & Strategic Partner. Turning creative ideas into strategies, products, experiences and lasting impact." },
+        ],
+      },
+      {
+        id: "BR02",
+        label: "BR02 · Chính sách bảo mật & Điều khoản",
+        fields: [
+          { key: "privacyContent", label: "Nội dung Chính sách bảo mật", type: "textarea", defaultVi: "Trang chính sách giải thích loại dữ liệu thu thập, mục đích, căn cứ xử lý, lưu trữ, chia sẻ, bảo mật, quyền của người dùng và kênh liên hệ của GIEO & Partner.", defaultEn: "This policy explains the types of data collected, purposes, processing basis, retention, sharing, security, user rights and contact channels for GIEO & Partner." },
+          { key: "termsContent", label: "Nội dung Điều khoản sử dụng", type: "textarea", defaultVi: "Trang điều khoản quy định phạm vi sử dụng website, quyền sở hữu nội dung, trách nhiệm và cách liên hệ khi có yêu cầu đối với GIEO & Partner.", defaultEn: "These terms set out website use, content ownership, responsibilities and contact procedures for GIEO & Partner." },
         ],
       },
     ],
@@ -347,7 +361,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "S00",
         label: "S00 · Tổng quan 6 lĩnh vực",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "OUR SERVICES", defaultEn: "OUR SERVICES" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "INTEGRATED CREATIVE SOLUTIONS", defaultEn: "INTEGRATED CREATIVE SOLUTIONS" },
           {
             key: "description",
@@ -361,6 +374,49 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
           { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
         ],
       },
+      {
+        id: "S01",
+        label: "S01 · Danh sách Lĩnh vực (Thêm / Sửa / Xóa / Hiển thị)",
+        fields: [
+          {
+            key: "items",
+            label: "Quản lý các Lĩnh vực hoạt động",
+            type: "services_list",
+            defaultVi: JSON.stringify(
+              SERVICES_DATA.map((s) => ({
+                slug: s.slug,
+                code: s.code,
+                name: s.nameVi,
+                tagline: s.taglineVi,
+                heroTitle: s.heroTitleVi,
+                description: s.descriptionVi,
+                iconName: s.iconName,
+                isVisible: true,
+                capabilities: s.capabilities.map((c) => ({
+                  name: c.name,
+                  description: c.descriptionVi,
+                })),
+              }))
+            ),
+            defaultEn: JSON.stringify(
+              SERVICES_DATA.map((s) => ({
+                slug: s.slug,
+                code: s.code,
+                name: s.nameEn,
+                tagline: s.taglineEn,
+                heroTitle: s.heroTitleEn,
+                description: s.descriptionEn,
+                iconName: s.iconName,
+                isVisible: true,
+                capabilities: s.capabilities.map((c) => ({
+                  name: c.name,
+                  description: c.descriptionEn,
+                })),
+              }))
+            ),
+          },
+        ],
+      },
     ],
   },
   {
@@ -372,7 +428,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "P01",
         label: "P01 · Đầu trang Dự án",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "OUR PROJECTS", defaultEn: "OUR PROJECTS" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "IDEAS IN ACTION.", defaultEn: "IDEAS IN ACTION." },
           {
             key: "description",
@@ -384,6 +439,50 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
               "Discover creative stories, delivery journeys and the value developed through projects involving GIEO, its team, clients and partners.",
           },
           { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "selectedProjectIds", label: "Chọn dự án hiển thị (để trống = hiển thị tất cả)", type: "project_picker", defaultVi: "", defaultEn: "" },
+        ],
+      },
+      {
+        id: "ADS",
+        label: "ADS · Quảng cáo Sidebar trang Chi tiết Dự án",
+        fields: [
+          {
+            key: "items",
+            label: "Danh sách Banner Quảng cáo",
+            type: "ads_list",
+            defaultVi: JSON.stringify([
+              {
+                id: "ad-1",
+                title: "Khám phá các dự án của GIEO",
+                imageUrl: "",
+                linkUrl: "/projects",
+                variant: "overlay",
+              },
+              {
+                id: "ad-2",
+                title: "Bắt đầu dự án cùng GIEO",
+                imageUrl: "",
+                linkUrl: "/start-a-project",
+                variant: "compact",
+              },
+            ]),
+            defaultEn: JSON.stringify([
+              {
+                id: "ad-1",
+                title: "Explore GIEO Projects",
+                imageUrl: "",
+                linkUrl: "/projects",
+                variant: "overlay",
+              },
+              {
+                id: "ad-2",
+                title: "Start a Project with GIEO",
+                imageUrl: "",
+                linkUrl: "/start-a-project",
+                variant: "compact",
+              },
+            ]),
+          },
         ],
       },
     ],
@@ -397,7 +496,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "N01",
         label: "N01 · Đầu trang Tin tức",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "NEWS & INSIGHTS", defaultEn: "NEWS & INSIGHTS" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "INSIGHTS. STORIES. INSPIRATION.", defaultEn: "INSIGHTS. STORIES. INSPIRATION." },
           {
             key: "description",
@@ -409,6 +507,102 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
               "A place to share perspectives on creativity, branding, media, events, culture and community, alongside updates from GIEO’s value-creation journey.",
           },
           { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "selectedInsightIds", label: "Chọn bài viết hiển thị (để trống = hiển thị tất cả)", type: "post_picker", defaultVi: "", defaultEn: "" },
+        ],
+      },
+      {
+        id: "ADS",
+        label: "ADS · Quảng cáo Sidebar trang Chi tiết Tin tức",
+        fields: [
+          {
+            key: "items",
+            label: "Danh sách Banner Quảng cáo",
+            type: "ads_list",
+            defaultVi: JSON.stringify([
+              {
+                id: "ad-1",
+                title: "Khám phá các dự án của GIEO",
+                imageUrl: "",
+                linkUrl: "/projects",
+                variant: "overlay",
+              },
+              {
+                id: "ad-2",
+                title: "Bắt đầu dự án cùng GIEO",
+                imageUrl: "",
+                linkUrl: "/start-a-project",
+                variant: "compact",
+              },
+            ]),
+            defaultEn: JSON.stringify([
+              {
+                id: "ad-1",
+                title: "Explore GIEO Projects",
+                imageUrl: "",
+                linkUrl: "/projects",
+                variant: "overlay",
+              },
+              {
+                id: "ad-2",
+                title: "Start a Project with GIEO",
+                imageUrl: "",
+                linkUrl: "/start-a-project",
+                variant: "compact",
+              },
+            ]),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "advisory",
+    name: "Ban cố vấn",
+    publicPath: "/advisory",
+    sections: [
+      {
+        id: "AD01",
+        label: "AD01 · Đầu trang Ban cố vấn",
+        fields: [
+          { key: "title", label: "Tiêu đề", type: "text", defaultVi: "BAN CỐ VẤN CHUYÊN MÔN", defaultEn: "ADVISORY BOARD" },
+          {
+            key: "description",
+            label: "Mô tả",
+            type: "textarea",
+            defaultVi:
+              "Đội ngũ chuyên gia, nhà nghiên cứu và cố vấn chiến lược đồng hành cùng GIEO & Partner trong các dự án sáng tạo, văn hóa, di sản và cộng đồng.",
+            defaultEn:
+              "Experts, researchers and strategic advisors accompanying GIEO & Partner across creative, cultural, heritage and community projects.",
+          },
+          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+        ],
+      },
+      {
+        id: "AD02",
+        label: "AD02 · Danh sách Ban cố vấn",
+        fields: [
+          { key: "heading", label: "Tiêu đề danh sách", type: "text", defaultVi: "Thành viên Ban cố vấn", defaultEn: "Our Advisors" },
+          {
+            key: "members",
+            label: "Danh sách thành viên (Ảnh, Tên, Chức vụ)",
+            type: "advisory_list",
+            defaultVi: JSON.stringify([
+              {
+                id: "adv-1",
+                name: "Nguyễn Quốc Kiệt",
+                role: "Founder & CEO · Creative Strategist",
+                imageUrl: "",
+              },
+            ]),
+            defaultEn: JSON.stringify([
+              {
+                id: "adv-1",
+                name: "Nguyen Quoc Kiet",
+                role: "Founder & CEO · Creative Strategist",
+                imageUrl: "",
+              },
+            ]),
+          },
         ],
       },
     ],
@@ -422,7 +616,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "C01",
         label: "C01 · Đầu trang Tuyển dụng",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "CAREERS", defaultEn: "CAREERS" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "GROW WITH GIEO.", defaultEn: "GROW WITH GIEO." },
           {
             key: "description",
@@ -463,7 +656,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         id: "L01",
         label: "L01 · Đầu trang Liên hệ",
         fields: [
-          { key: "eyebrow", label: "Dòng chữ nhỏ", type: "text", defaultVi: "CONTACT US", defaultEn: "CONTACT US" },
           { key: "title", label: "Tiêu đề", type: "text", defaultVi: "LET’S CREATE SOMETHING MEANINGFUL.", defaultEn: "LET’S CREATE SOMETHING MEANINGFUL." },
           {
             key: "description",

@@ -1,24 +1,44 @@
 import Link from "next/link";
 import { GieoLogo } from "@/components/ui/GieoLogo";
 import { CONTACT_INFO } from "@/data/gieo-content";
+import { getPageSectionOverrides } from "@/lib/page-content";
+import type { NavigationItem } from "@/data/site-appearance";
 import type { Locale } from "@/types";
 
-export function Footer({ locale }: { locale: Locale }) {
+export async function Footer({
+  locale,
+  logoUrl,
+  exploreItems,
+  footerLinks,
+}: {
+  locale: Locale;
+  logoUrl: string;
+  exploreItems: NavigationItem[];
+  footerLinks: NavigationItem[];
+}) {
   const year = new Date().getFullYear() < 2027 ? 2027 : new Date().getFullYear();
+  const brandingOv = await getPageSectionOverrides("branding");
+  const isVi = locale === "vi";
+  const tagline =
+    (isVi ? brandingOv.BR01?.tagline?.vi : brandingOv.BR01?.tagline?.en) ||
+    "GIEO & PARTNER – SOW IDEAS. GROW IMPACT.";
+  const footerDesc =
+    (isVi ? brandingOv.BR01?.footerDesc?.vi : brandingOv.BR01?.footerDesc?.en) ||
+    (isVi
+      ? "Đối tác sáng tạo và phát triển chiến lược. Đồng hành chuyển hóa ý tưởng thành chiến lược, sản phẩm, trải nghiệm và giá trị dài lâu."
+      : "Your Creative & Strategic Partner. Turning creative ideas into strategies, products, experiences and lasting impact.");
 
   return (
     <footer className="bg-[#050C19] text-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <GieoLogo variant="light" className="h-9" />
+            <GieoLogo src={logoUrl} variant="light" className="h-9" />
             <p className="mt-4 font-display text-sm font-semibold tracking-wider text-[#00C9EF]">
-              GIEO &amp; PARTNER – SOW IDEAS. GROW IMPACT.
+              {tagline}
             </p>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
-              {locale === "vi"
-                ? "Đối tác sáng tạo và phát triển chiến lược. Đồng hành chuyển hóa ý tưởng thành chiến lược, sản phẩm, trải nghiệm và giá trị dài lâu."
-                : "Your Creative & Strategic Partner. Turning creative ideas into strategies, products, experiences and lasting impact."}
+              {footerDesc}
             </p>
           </div>
 
@@ -27,36 +47,13 @@ export function Footer({ locale }: { locale: Locale }) {
               {locale === "vi" ? "Khám phá" : "Explore"}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
-              <li>
-                <Link href="/about" className="hover:text-white">
-                  {locale === "vi" ? "Giới thiệu" : "About Us"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="hover:text-white">
-                  {locale === "vi" ? "Lĩnh vực hoạt động" : "Services"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="hover:text-white">
-                  {locale === "vi" ? "Dự án" : "Projects"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/insights" className="hover:text-white">
-                  {locale === "vi" ? "Tin tức & Góc nhìn" : "Insights"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/careers" className="hover:text-white">
-                  {locale === "vi" ? "Tuyển dụng" : "Careers"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/company-profile" className="hover:text-white">
-                  {locale === "vi" ? "Hồ sơ năng lực" : "Company Profile"}
-                </Link>
-              </li>
+              {exploreItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-white">
+                    {item[locale]}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -85,15 +82,15 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>© GIEO &amp; PARTNER {year}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
-            <Link href="/privacy-policy" className="hover:text-white">
-              {locale === "vi" ? "Chính sách bảo mật" : "Privacy Policy"}
-            </Link>
-            <Link href="/terms-of-use" className="hover:text-white">
-              {locale === "vi" ? "Điều khoản sử dụng" : "Terms of Use"}
-            </Link>
-            <Link href="/dashboard" className="text-slate-500 hover:text-[#00C9EF]">
-              CMS Admin
-            </Link>
+            {footerLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={item.href === "/dashboard" ? "text-slate-500 hover:text-[#00C9EF]" : "hover:text-white"}
+              >
+                {item[locale]}
+              </Link>
+            ))}
           </div>
         </div>
       </div>

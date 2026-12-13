@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
-import { getPageSectionOverrides } from "@/lib/page-content";
-import { SERVICES_DATA } from "@/data/gieo-content";
+import { getPageSectionOverrides, getServicesList } from "@/lib/page-content";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function ServicesPage() {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
-  const pageOverrides = await getPageSectionOverrides("services");
+  const [pageOverrides, services] = await Promise.all([
+    getPageSectionOverrides("services"),
+    getServicesList(locale),
+  ]);
   const ov = (sec: string, key: string, fallback: string) => {
     const val = isVi ? pageOverrides[sec]?.[key]?.vi : pageOverrides[sec]?.[key]?.en;
     return val || fallback;
@@ -36,10 +38,7 @@ export default async function ServicesPage() {
           </>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-            {ov("S00", "eyebrow", "OUR SERVICES")}
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold sm:text-5xl">
             {ov("S00", "title", "INTEGRATED CREATIVE SOLUTIONS")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-200">
@@ -57,7 +56,7 @@ export default async function ServicesPage() {
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES_DATA.map((svc) => (
+            {services.map((svc) => (
               <div
                 key={svc.slug}
                 className="flex flex-col justify-between rounded-2xl border border-slate-200 p-8 transition-all hover:border-[#1240FF]/40 hover:shadow-xl"
@@ -72,24 +71,28 @@ export default async function ServicesPage() {
                     </span>
                   </div>
                   <h2 className="mt-6 font-display text-2xl font-bold text-[#050C19]">
-                    {isVi ? svc.nameVi : svc.nameEn}
+                    {svc.name}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                    {isVi ? svc.descriptionVi : svc.descriptionEn}
+                    {svc.description || svc.tagline}
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {svc.capabilities.slice(0, 4).map((cap) => (
-                      <span
-                        key={cap.name}
-                        className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
-                      >
-                        {cap.name}
-                      </span>
-                    ))}
-                    <span className="rounded-md bg-[#D5E9FC]/60 px-2.5 py-1 text-xs font-semibold text-[#1240FF]">
-                      +{svc.capabilities.length - 4}
-                    </span>
-                  </div>
+                  {svc.capabilities.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {svc.capabilities.slice(0, 4).map((cap) => (
+                        <span
+                          key={cap.name}
+                          className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                        >
+                          {cap.name}
+                        </span>
+                      ))}
+                      {svc.capabilities.length > 4 && (
+                        <span className="rounded-md bg-[#D5E9FC]/60 px-2.5 py-1 text-xs font-semibold text-[#1240FF]">
+                          +{svc.capabilities.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <Link
                   href={`/services/${svc.slug}`}

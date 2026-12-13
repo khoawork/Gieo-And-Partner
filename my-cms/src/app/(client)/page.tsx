@@ -2,9 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Compass, Layers, Lightbulb, ShieldCheck, Sparkles } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { postService } from "@/services/post.service";
-import { supabase } from "@/lib/supabase";
-import { getPageSectionOverrides } from "@/lib/page-content";
-import { PROCESS_STEPS, SERVICES_DATA } from "@/data/gieo-content";
+import { getHeroVideoSetting, getPageSectionOverrides, getServicesList } from "@/lib/page-content";
+import { PROCESS_STEPS } from "@/data/gieo-content";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 
 export const dynamic = "force-dynamic";
@@ -13,15 +12,12 @@ export default async function HomePage() {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
 
-  const [{ items: allProjects }, { items: latestInsights }, heroSettingRes, pageOverrides] = await Promise.all([
-    postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50 }),
-    postService.listPosts({ type: "INSIGHT", status: "PUBLISHED", limit: 3 }),
-    supabase
-      .from("gieo_site_settings")
-      .select("valueVi, valueEn")
-      .eq("key", "hero_video_url")
-      .maybeSingle(),
+  const [{ items: allProjects }, { items: allInsights }, heroSettingData, pageOverrides, servicesList] = await Promise.all([
+    postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50, lite: true }),
+    postService.listPosts({ type: "INSIGHT", status: "PUBLISHED", limit: 50, lite: true }),
+    getHeroVideoSetting(),
     getPageSectionOverrides("home"),
+    getServicesList(locale),
   ]);
 
   const ov = (sec: string, key: string, fallback: string) => {
@@ -41,10 +37,22 @@ export default async function HomePage() {
           .slice(0, 6)
       : allProjects.slice(0, 6);
 
+  const selectedInsightIdsRaw = ov("H08", "selectedInsightIds", "");
+  const selectedInsightIds = selectedInsightIdsRaw
+    ? selectedInsightIdsRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+  const latestInsights =
+    selectedInsightIds.length > 0
+      ? selectedInsightIds
+          .map((id) => allInsights.find((p) => p.id === id))
+          .filter((p): p is NonNullable<typeof p> => Boolean(p))
+          .slice(0, 3)
+      : allInsights.slice(0, 3);
+
   const heroVideoUrl =
     ov("H01", "videoUrl", "") ||
-    (isVi ? heroSettingRes.data?.valueVi : heroSettingRes.data?.valueEn) ||
-    heroSettingRes.data?.valueVi ||
+    (isVi ? heroSettingData?.valueVi : heroSettingData?.valueEn) ||
+    heroSettingData?.valueVi ||
     "";
 
   const whyGieo = [
@@ -131,13 +139,11 @@ export default async function HomePage() {
       </section>
 
       {/* H02 · WE ARE GIEO */}
-      <section className="border-b border-slate-100 bg-white py-20 sm:py-24">
+      <section className="border-b border-slate-100 bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-                {ov("H02", "eyebrow", isVi ? "WE ARE GIEO — Đối tác sáng tạo của bạn" : "WE ARE GIEO — Your creative partner")}
-              </p>
+           
               <h2 className="mt-3 font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
                 {ov("H02", "title", isVi ? "Hệ giải pháp sáng tạo tích hợp đa lĩnh vực" : "An integrated multidisciplinary creative offering")}
               </h2>
@@ -189,13 +195,11 @@ export default async function HomePage() {
       </section>
 
       {/* H03 · ONE VISION. SIX CAPABILITIES. */}
-      <section className="bg-slate-50 py-20 sm:py-24">
+      <section className="bg-slate-50 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-                {ov("H03", "eyebrow", "ONE VISION. SIX CAPABILITIES.")}
-              </p>
+          
               <h2 className="mt-2 font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
                 {ov("H03", "title", isVi ? "Một tầm nhìn – Sáu năng lực tích hợp" : "One vision, six integrated capabilities")}
               </h2>
@@ -219,9 +223,9 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES_DATA.map((svc, idx) => {
-              const titleOverride = ov("H03", `svc${idx + 1}Title`, isVi ? svc.nameVi : svc.nameEn);
-              const descOverride = ov("H03", `svc${idx + 1}Desc`, isVi ? svc.taglineVi : svc.taglineEn);
+            {servicesList.map((svc, idx) => {
+              const titleOverride = ov("H03", `svc${idx + 1}Title`, svc.name);
+              const descOverride = ov("H03", `svc${idx + 1}Desc`, svc.tagline);
               return (
                 <Link
                   key={svc.slug}
@@ -256,13 +260,11 @@ export default async function HomePage() {
       </section>
 
       {/* H04 · FEATURED PROJECTS */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-                {ov("H04", "eyebrow", "FEATURED PROJECTS")}
-              </p>
+         
               <h2 className="mt-2 font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
                 {ov("H04", "title", isVi ? "Dự án nổi bật" : "Featured Projects")}
               </h2>
@@ -329,13 +331,10 @@ export default async function HomePage() {
       </section>
 
       {/* H05 · FROM IDEAS TO IMPACT (6-Step Process) */}
-      <section className="bg-[#050C19] py-20 text-white sm:py-24">
+      <section className="bg-[#050C19] py-12 text-white sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-              {ov("H05", "eyebrow", "FROM IDEAS TO IMPACT")}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">
               {ov("H05", "title", isVi ? "Từ ý tưởng đến giá trị" : "From ideas to impact")}
             </h2>
             <p className="mt-3 text-slate-300">
@@ -371,12 +370,10 @@ export default async function HomePage() {
       </section>
 
       {/* H06 · WHY GIEO? */}
-      <section className="border-b border-slate-100 bg-[#D5E9FC]/25 py-20">
+      <section className="border-b border-slate-100 bg-[#D5E9FC]/25 py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-              {ov("H06", "eyebrow", "WHY GIEO?")}
-            </p>
+    
             <h2 className="mt-2 font-display text-3xl font-bold text-[#050C19]">
               {ov("H06", "title", isVi ? "Tại sao lựa chọn GIEO?" : "Why choose GIEO?")}
             </h2>
@@ -413,13 +410,11 @@ export default async function HomePage() {
       </section>
 
       {/* H08 · LATEST STORIES & INSIGHTS */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-                {ov("H08", "eyebrow", "LATEST STORIES & INSIGHTS")}
-              </p>
+ 
               <h2 className="mt-2 font-display text-3xl font-bold text-[#050C19]">
                 {ov("H08", "title", isVi ? "Tin tức & Góc nhìn mới" : "Latest Stories & Insights")}
               </h2>
@@ -462,7 +457,7 @@ export default async function HomePage() {
       </section>
 
       {/* H09 · CTA */}
-      <section className="bg-[#071D42] py-20 text-white">
+      <section className="bg-[#071D42] py-12 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">
             {ov("H09", "title", "HAVE AN IDEA? LET’S GROW IT TOGETHER.")}

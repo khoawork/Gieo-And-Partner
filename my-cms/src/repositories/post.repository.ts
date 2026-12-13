@@ -9,6 +9,15 @@ const POST_SELECT = `
   author:gieo_users(id, name, email)
 `;
 
+const POST_LITE_SELECT = `
+  id, slug, type, status, titleVi, titleEn, excerptVi, excerptEn,
+  featuredImageId, categoryId, authorId, clientName, partnerName,
+  timeline, location, roleVi, roleEn, tags, isFeatured, publishedAt, createdAt, updatedAt,
+  category:gieo_categories(slug, nameVi, nameEn),
+  featuredImage:gieo_media(url),
+  author:gieo_users(id, name, email)
+`;
+
 export const postRepository = {
   async findMany(params: {
     type?: PostType;
@@ -18,6 +27,7 @@ export const postRepository = {
     search?: string;
     page?: number;
     limit?: number;
+    lite?: boolean;
   }): Promise<[PostWithRelations[], number]> {
     const page = Math.max(1, params.page ?? 1);
     const limit = Math.min(50, Math.max(1, params.limit ?? 12));
@@ -37,7 +47,7 @@ export const postRepository = {
 
     let query = supabase
       .from("gieo_posts")
-      .select(POST_SELECT, { count: "exact" });
+      .select(params.lite ? POST_LITE_SELECT : POST_SELECT, { count: "exact" });
 
     if (params.type) query = query.eq("type", params.type);
     if (params.status) query = query.eq("status", params.status);

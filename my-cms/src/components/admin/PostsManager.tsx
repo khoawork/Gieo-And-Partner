@@ -16,6 +16,7 @@ import {
 import type { PostModel } from "@/models/post.model";
 import type { CategoryModel } from "@/models/category.model";
 import type { MediaModel } from "@/models/media.model";
+import { imageAccept, uploadImage } from "@/lib/upload-image";
 
 export function PostsManager({
   initialPosts,
@@ -31,6 +32,8 @@ export function PostsManager({
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<PostModel | null>(null);
+  const [uploadedImages, setUploadedImages] = useState<MediaModel[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -101,8 +104,27 @@ export function PostsManager({
     setModalOpen(true);
   }
 
+  async function handleFeaturedImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+
+    setUploadingImage(true);
+    setError("");
+    try {
+      const image = await uploadImage(file, "post-images");
+      setUploadedImages((current) => [image, ...current]);
+      setForm((current) => ({ ...current, featuredImageId: image.id }));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (uploadingImage || saving) return;
     setSaving(true);
     setError("");
 
@@ -306,7 +328,7 @@ export function PostsManager({
               <h2 className="font-display text-xl font-bold text-[#050C19]">
                 {editing ? "Chỉnh sửa nội dung" : "Thêm nội dung mới"}
               </h2>
-              <button type="button" onClick={() => setModalOpen(false)}>
+              <button type="button" disabled={uploadingImage} onClick={() => setModalOpen(false)}>
                 <X className="h-5 w-5 text-slate-500" />
               </button>
             </div>
@@ -376,21 +398,33 @@ export function PostsManager({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">
+                  <label htmlFor="featured-image" className="block text-xs font-semibold">
                     Ảnh đại diện (Cloudflare R2)
                   </label>
                   <select
+                    id="featured-image"
                     value={form.featuredImageId}
+                    disabled={uploadingImage}
                     onChange={(e) => setForm({ ...form, featuredImageId: e.target.value })}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   >
                     <option value="">-- Không chọn --</option>
-                    {mediaItems.map((m) => (
+                    {[...uploadedImages, ...mediaItems].map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.originalName} ({m.folder})
                       </option>
                     ))}
                   </select>
+                  <label className="mt-2 block text-xs font-semibold">
+                    {uploadingImage ? "Đang tải ảnh…" : "Tải ảnh đại diện mới"}
+                    <input
+                      type="file"
+                      accept={imageAccept}
+                      disabled={uploadingImage || saving}
+                      onChange={handleFeaturedImageUpload}
+                      className="mt-1 block max-w-full text-xs font-normal file:mr-2 file:rounded-lg file:border-0 file:bg-[#D5E9FC] file:px-2.5 file:py-2 file:font-semibold file:text-[#071D42]"
+                    />
+                  </label>
                 </div>
               </div>
 
@@ -472,13 +506,14 @@ export function PostsManager({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
+                  disabled={uploadingImage}
                   className="rounded-xl border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#071D42] px-6 py-2 text-sm font-semibold text-white hover:bg-[#1240FF]"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}

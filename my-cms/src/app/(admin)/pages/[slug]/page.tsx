@@ -15,10 +15,16 @@ export default async function AdminPageEditorRoute({
   const pageConfig = EDITABLE_PAGES.find((p) => p.slug === slug);
   if (!pageConfig) notFound();
 
-  const [overrides, { items: projects }] = await Promise.all([
+  const needProjects = slug === "home" || slug === "projects";
+  const needPosts = slug === "home" || slug === "insights";
+
+  const [overrides, projectsRes, postsRes] = await Promise.all([
     getPageSectionOverrides(slug),
-    slug === "home"
-      ? postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50 })
+    needProjects
+      ? postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50, lite: true })
+      : Promise.resolve({ items: [] }),
+    needPosts
+      ? postService.listPosts({ type: "INSIGHT", status: "PUBLISHED", limit: 50, lite: true })
       : Promise.resolve({ items: [] }),
   ]);
 
@@ -26,7 +32,13 @@ export default async function AdminPageEditorRoute({
     <PageSectionEditor
       page={pageConfig}
       initialOverrides={overrides}
-      availableProjects={projects.map((p) => ({
+      availableProjects={projectsRes.items.map((p) => ({
+        id: p.id,
+        titleVi: p.titleVi,
+        categoryNameVi: p.categoryNameVi,
+        timeline: p.timeline,
+      }))}
+      availablePosts={postsRes.items.map((p) => ({
         id: p.id,
         titleVi: p.titleVi,
         categoryNameVi: p.categoryNameVi,

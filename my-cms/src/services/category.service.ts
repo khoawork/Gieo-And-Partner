@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { categoryRepository } from "@/repositories/category.repository";
 import { toCategoryModel, type CategoryModel } from "@/models/category.model";
 import type {
@@ -6,10 +7,22 @@ import type {
 } from "@/validators/category.validator";
 import type { CategoryType } from "@/types";
 
+const isDev = process.env.NODE_ENV === "development";
+
+async function runListCategories(type?: CategoryType): Promise<CategoryModel[]> {
+  const categories = await categoryRepository.findAll(type);
+  return categories.map(toCategoryModel);
+}
+
+const cachedListCategories = unstable_cache(
+  runListCategories,
+  ["categories-list"],
+  { revalidate: 120, tags: ["cms-data"] }
+);
+
 export const categoryService = {
   async listCategories(type?: CategoryType): Promise<CategoryModel[]> {
-    const categories = await categoryRepository.findAll(type);
-    return categories.map(toCategoryModel);
+    return isDev ? runListCategories(type) : cachedListCategories(type);
   },
 
   async getCategoryById(id: string): Promise<CategoryModel | null> {

@@ -2,20 +2,34 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, X, Globe } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { GieoLogo } from "@/components/ui/GieoLogo";
+import type { NavigationItem } from "@/data/site-appearance";
 import type { Locale } from "@/types";
 
-export function Header({ locale }: { locale: Locale }) {
+export function Header({
+  locale,
+  logoUrl,
+  navItems,
+}: {
+  locale: Locale;
+  logoUrl: string;
+  navItems: NavigationItem[];
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
+
+  const isDetailPage =
+    (pathname.startsWith("/projects/") && pathname !== "/projects") ||
+    (pathname.startsWith("/insights/") && pathname !== "/insights") ||
+    (pathname.startsWith("/services/") && pathname !== "/services");
 
   const hasDarkHero =
     pathname === "/" ||
     pathname === "/about" ||
+    pathname === "/advisory" ||
     pathname === "/services" ||
     pathname.startsWith("/services/") ||
     pathname === "/projects" ||
@@ -34,21 +48,6 @@ export function Header({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navItems = [
-    { href: "/", vi: "Trang chủ", en: "Home" },
-    { href: "/about", vi: "Giới thiệu", en: "About Us" },
-    { href: "/services", vi: "Lĩnh vực", en: "Services" },
-    { href: "/projects", vi: "Dự án", en: "Projects" },
-    { href: "/insights", vi: "Tin tức", en: "Insights" },
-    { href: "/careers", vi: "Tuyển dụng", en: "Careers" },
-    { href: "/contact", vi: "Liên hệ", en: "Contact" },
-  ];
-
-  const switchLocale = (next: Locale) => {
-    document.cookie = `gieo_locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
-    router.refresh();
-  };
-
   return (
     <header
       className={`${
@@ -59,9 +58,17 @@ export function Header({ locale }: { locale: Locale }) {
           : "border-b border-slate-200/80 bg-white/95 text-[#050C19] shadow-xs backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 ${
+          isDetailPage ? "h-14" : "h-20"
+        }`}
+      >
         <Link href="/" className="flex items-center gap-3">
-          <GieoLogo variant={isTransparent ? "light" : "dark"} className="h-8" />
+          <GieoLogo
+            src={logoUrl}
+            variant={isTransparent ? "light" : "dark"}
+            className={isDetailPage ? "h-13" : "h-16"}
+          />
         </Link>
 
         {/* Desktop Nav */}
@@ -92,58 +99,7 @@ export function Header({ locale }: { locale: Locale }) {
         </nav>
 
         {/* Actions */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="/search"
-            aria-label="Search"
-            className={`rounded-lg p-2 transition-colors ${
-              isTransparent
-                ? "text-white/85 hover:bg-white/10 hover:text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-[#050C19]"
-            }`}
-          >
-            <Search className="h-4 w-4" />
-          </Link>
-
-          <div
-            className={`flex items-center rounded-full border p-0.5 text-xs font-semibold ${
-              isTransparent
-                ? "border-white/25 bg-white/10"
-                : "border-slate-200 bg-slate-50"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => switchLocale("vi")}
-              className={`rounded-full px-2.5 py-1 transition-colors ${
-                locale === "vi"
-                  ? isTransparent
-                    ? "bg-white text-[#050C19]"
-                    : "bg-[#050C19] text-white"
-                  : isTransparent
-                    ? "text-white/80 hover:text-white"
-                    : "text-slate-600 hover:text-[#050C19]"
-              }`}
-            >
-              VI
-            </button>
-            <button
-              type="button"
-              onClick={() => switchLocale("en")}
-              className={`rounded-full px-2.5 py-1 transition-colors ${
-                locale === "en"
-                  ? isTransparent
-                    ? "bg-white text-[#050C19]"
-                    : "bg-[#050C19] text-white"
-                  : isTransparent
-                    ? "text-white/80 hover:text-white"
-                    : "text-slate-600 hover:text-[#050C19]"
-              }`}
-            >
-              EN
-            </button>
-          </div>
-
+        <div className="hidden lg:flex">
           <Link
             href="/start-a-project"
             className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all ${
@@ -157,19 +113,7 @@ export function Header({ locale }: { locale: Locale }) {
         </div>
 
         {/* Mobile Toggle */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => switchLocale(locale === "vi" ? "en" : "vi")}
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-              isTransparent
-                ? "border-white/30 text-white"
-                : "border-slate-200 text-[#050C19]"
-            }`}
-          >
-            <Globe className="h-3.5 w-3.5" />
-            {locale.toUpperCase()}
-          </button>
+        <div className="flex items-center lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -199,13 +143,6 @@ export function Header({ locale }: { locale: Locale }) {
                 {locale === "vi" ? item.vi : item.en}
               </Link>
             ))}
-            <Link
-              href="/search"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-base font-medium text-slate-600 hover:bg-slate-100"
-            >
-              {locale === "vi" ? "Tìm kiếm" : "Search"}
-            </Link>
             <Link
               href="/start-a-project"
               onClick={() => setMobileOpen(false)}

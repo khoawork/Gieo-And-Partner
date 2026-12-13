@@ -18,14 +18,15 @@ export default async function ProjectsPage({
   const locale = await getServerLocale();
   const isVi = locale === "vi";
 
-  const [categories, { items: projects, total, limit }, pageOverrides] = await Promise.all([
+  const [categories, { items: allProjects }, pageOverrides] = await Promise.all([
     categoryService.listCategories("PROJECT"),
     postService.listPosts({
       type: "PROJECT",
       status: "PUBLISHED",
       categorySlug: activeCategory || undefined,
-      page,
-      limit: 9,
+      page: 1,
+      limit: 100,
+      lite: true,
     }),
     getPageSectionOverrides("projects"),
   ]);
@@ -35,6 +36,23 @@ export default async function ProjectsPage({
     return val || fallback;
   };
 
+  const selectedIdsRaw =
+    pageOverrides["P01"]?.["selectedProjectIds"]?.vi ||
+    pageOverrides["P01"]?.["selectedProjectIds"]?.en ||
+    "";
+  const selectedIds = selectedIdsRaw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const filteredProjects =
+    selectedIds.length > 0
+      ? allProjects.filter((p) => selectedIds.includes(p.id))
+      : allProjects;
+
+  const limit = 9;
+  const total = filteredProjects.length;
+  const projects = filteredProjects.slice((page - 1) * limit, page * limit);
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const heroImg = ov("P01", "heroImageUrl", "");
 
@@ -56,10 +74,7 @@ export default async function ProjectsPage({
           </>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-            {ov("P01", "eyebrow", "OUR PROJECTS")}
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold sm:text-5xl">
             {ov("P01", "title", "IDEAS IN ACTION.")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-200">

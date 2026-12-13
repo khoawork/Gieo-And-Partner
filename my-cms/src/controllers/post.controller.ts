@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { postService } from "@/services/post.service";
 import { createPostSchema, updatePostSchema } from "@/validators/post.validator";
 import { requireAuth } from "@/middlewares/auth.middleware";
@@ -62,6 +63,8 @@ export const postController = {
         );
       }
       const post = await postService.createPost(parsed.data, auth.user.userId);
+      revalidateTag("cms-data", "max");
+      revalidatePath("/", "layout");
       return NextResponse.json({ success: true, data: post }, { status: 201 });
     } catch (error) {
       return NextResponse.json(
@@ -85,6 +88,8 @@ export const postController = {
         );
       }
       const post = await postService.updatePost(id, parsed.data);
+      revalidateTag("cms-data", "max");
+      revalidatePath("/", "layout");
       return NextResponse.json({ success: true, data: post });
     } catch (error) {
       return NextResponse.json(
@@ -100,6 +105,8 @@ export const postController = {
 
     try {
       await postService.deletePost(id);
+      revalidateTag("cms-data", "max");
+      revalidatePath("/", "layout");
       return NextResponse.json({ success: true });
     } catch (error) {
       return NextResponse.json(

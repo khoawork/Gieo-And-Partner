@@ -67,3 +67,35 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  const auth = await requireAuth(req, ["ADMIN", "EDITOR"]);
+  if ("response" in auth) return auth.response;
+
+  try {
+    const body = await req.json();
+    const id = String(body.id ?? "").trim();
+    const status = String(body.status ?? "").trim();
+    if (!id || !status) {
+      return NextResponse.json(
+        { success: false, error: "Missing id or status" },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("gieo_job_applications")
+      .update({ status })
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, error: (error as Error).message },
+      { status: 400 }
+    );
+  }
+}

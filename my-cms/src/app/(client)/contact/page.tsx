@@ -37,10 +37,7 @@ export default async function ContactPage() {
           </>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-            {ov("L01", "eyebrow", "CONTACT US")}
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold sm:text-5xl">
             {ov("L01", "title", "LET’S CREATE SOMETHING MEANINGFUL.")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-200">

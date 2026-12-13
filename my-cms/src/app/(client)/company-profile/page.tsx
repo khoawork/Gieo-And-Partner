@@ -1,12 +1,25 @@
 import Link from "next/link";
-import { FileText, ArrowRight } from "lucide-react";
+import { FileText, ArrowRight, Download } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
+import { getPageSectionOverrides } from "@/lib/page-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function CompanyProfilePage() {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
+  const pageOverrides = await getPageSectionOverrides("about");
+  const profileFileUrl =
+    (isVi
+      ? pageOverrides["A08"]?.["profileFileUrl"]?.vi
+      : pageOverrides["A08"]?.["profileFileUrl"]?.en) ||
+    pageOverrides["A08"]?.["profileFileUrl"]?.vi ||
+    "";
+  const profileDownloadHref = profileFileUrl
+    ? profileFileUrl.startsWith("/api/media/file")
+      ? `${profileFileUrl}${profileFileUrl.includes("?") ? "&" : "?"}download=1`
+      : profileFileUrl
+    : "";
 
   return (
     <div className="bg-white py-20">
@@ -18,27 +31,42 @@ export default async function CompanyProfilePage() {
           </h1>
           <p className="mt-4 text-slate-200">
             {isVi
-              ? "Khám phá năng lực, phương pháp triển khai và danh mục dự án của GIEO & Partner qua ấn phẩm 40 trang."
+              ? "Khám phá năng lực, phương pháp triển khai và danh mục dự án của GIEO & Partner qua ấn phẩm hồ sơ năng lực."
               : "Explore the capabilities, delivery approach and portfolio of GIEO & Partner."}
           </p>
-          <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-slate-300">
-            {isVi
-              ? "Phiên bản công bố đang được kiểm duyệt nội dung pháp lý và hình ảnh trước khi mở tải PDF chính thức."
-              : "The public PDF release is currently undergoing editorial and legal review before download is enabled."}
-          </div>
+          {!profileDownloadHref && (
+            <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-slate-300">
+              {isVi
+                ? "Phiên bản công bố đang được cập nhật trước khi mở tải chính thức."
+                : "The public release is currently being updated before download is enabled."}
+            </div>
+          )}
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link
-              href="/start-a-project"
-              className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
-            >
-              {isVi ? "Yêu cầu gửi hồ sơ trực tiếp" : "Request profile directly"}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {profileDownloadHref ? (
+              <a
+                href={profileDownloadHref}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
+              >
+                <Download className="h-4 w-4" />
+                {isVi ? "Tải hồ sơ năng lực" : "Download company profile"}
+              </a>
+            ) : (
+              <Link
+                href="/start-a-project"
+                className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
+              >
+                {isVi ? "Yêu cầu gửi hồ sơ trực tiếp" : "Request profile directly"}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
             <Link
               href="/services"
               className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
             >
-              {isVi ? "Xem 6 lĩnh vực" : "Explore 6 services"}
+              {isVi ? "Xem các lĩnh vực" : "Explore services"}
             </Link>
           </div>
         </div>

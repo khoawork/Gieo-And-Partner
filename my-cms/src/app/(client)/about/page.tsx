@@ -22,8 +22,15 @@ export default async function AboutPage() {
 
   const heroImg = ov("A01", "heroImageUrl", "");
   const whoImg = ov("A02", "whoImageUrl", "");
+  const meaningImg = ov("A02", "meaningImageUrl", "");
   const founderImg = ov("A08", "founderImageUrl", "");
   const profileImg = ov("A08", "profileImageUrl", "");
+  const profileFileUrl = ov("A08", "profileFileUrl", "");
+  const profileDownloadHref = profileFileUrl
+    ? profileFileUrl.startsWith("/api/media/file")
+      ? `${profileFileUrl}${profileFileUrl.includes("?") ? "&" : "?"}download=1`
+      : profileFileUrl
+    : "";
 
   return (
     <div>
@@ -44,10 +51,7 @@ export default async function AboutPage() {
           </>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-            {ov("A01", "eyebrow", "ABOUT GIEO & PARTNER")}
-          </p>
-          <h1 className="mt-4 max-w-4xl font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-4xl font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
             {ov("A01", "title", "EVERY IMPACT BEGINS WITH AN IDEA.")}
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-slate-200">
@@ -62,56 +66,75 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* A02 & A03 · Who We Are & Meaning of GIEO */}
+      {/* A02 & A03 · Who We Are & Meaning of GIEO (Zigzag 2 Rows) */}
       <section className="bg-white py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="rounded-2xl border border-slate-200 p-8">
-            <span className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-              WHO WE ARE
-            </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#050C19]">
-              {ov("A02", "whoTitle", isVi ? "Chúng tôi là ai?" : "Multidisciplinary Creative Partner")}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              {ov(
-                "A02",
-                "whoDesc",
-                isVi
-                  ? "GIEO & Partner định hướng trở thành đối tác sáng tạo đa lĩnh vực, đồng hành cùng doanh nghiệp, tổ chức và cộng đồng trong xây dựng thương hiệu, truyền thông, kiến tạo trải nghiệm và phát huy giá trị văn hóa. Bằng cách kết hợp chiến lược, nghệ thuật, công nghệ và năng lực tổ chức, GIEO hướng đến giải pháp có tính ứng dụng cao và giá trị lâu dài."
-                  : "GIEO & Partner aims to be a multidisciplinary creative partner, working with businesses, organizations and communities on branding, communications, experiences and cultural value. By combining strategy, art, technology and delivery capabilities, we aim to develop practical solutions with lasting value."
-              )}
-            </p>
-          </div>
+        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
+          {/* Row 1: Chúng tôi là ai -> Ảnh */}
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 p-8">
+        
+              <h2 className="mt-2 font-display text-2xl font-bold text-[#050C19]">
+                {ov("A02", "whoTitle", isVi ? "Chúng tôi là ai?" : "Multidisciplinary Creative Partner")}
+              </h2>
+              <p className="mt-4 leading-relaxed text-slate-600">
+                {ov(
+                  "A02",
+                  "whoDesc",
+                  isVi
+                    ? "GIEO & Partner định hướng trở thành đối tác sáng tạo đa lĩnh vực, đồng hành cùng doanh nghiệp, tổ chức và cộng đồng trong xây dựng thương hiệu, truyền thông, kiến tạo trải nghiệm và phát huy giá trị văn hóa. Bằng cách kết hợp chiến lược, nghệ thuật, công nghệ và năng lực tổ chức, GIEO hướng đến giải pháp có tính ứng dụng cao và giá trị lâu dài."
+                    : "GIEO & Partner aims to be a multidisciplinary creative partner, working with businesses, organizations and communities on branding, communications, experiences and cultural value. By combining strategy, art, technology and delivery capabilities, we aim to develop practical solutions with lasting value."
+                )}
+              </p>
+            </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8">
-            <span className="font-display text-xs font-semibold uppercase tracking-widest text-[#1240FF]">
-              THE MEANING OF GIEO
-            </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#050C19]">
-              {ov("A02", "meaningTitle", isVi ? "Câu chuyện thương hiệu" : "Our Brand Story")}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              {ov(
-                "A02",
-                "meaningDesc",
-                isVi
-                  ? "GIEO bắt nguồn từ hành động gieo một hạt giống để khởi đầu sự phát triển. Trong sáng tạo, đó là ý tưởng; trong kinh doanh, đó là cơ hội; trong cộng đồng, đó là giá trị được trao truyền. PARTNER thể hiện tinh thần đồng hành, hợp tác và cùng phát triển trên nền tảng tin cậy."
-                  : "GIEO takes its name from the act of sowing a seed to begin a journey of growth. In creativity, that seed is an idea; in business, an opportunity; in community, a value passed forward. PARTNER expresses a commitment to collaboration, trust and shared growth."
+            <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+              {whoImg ? (
+                <img
+                  src={whoImg}
+                  alt={ov("A02", "whoTitle", "Who we are")}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#050C19] via-[#071D42] to-[#1240FF] p-8 text-center font-display text-lg font-bold text-[#00C9EF]">
+                  WHO WE ARE · GIEO &amp; PARTNER
+                </div>
               )}
-            </p>
-          </div>
-        </div>
-        {whoImg && (
-          <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
-              <img
-                src={whoImg}
-                alt="GIEO & Partner Brand Visual"
-                className="aspect-[21/9] w-full object-cover"
-              />
             </div>
           </div>
-        )}
+
+          {/* Row 2: Ảnh -> Câu chuyện thương hiệu */}
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="order-2 aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 lg:order-1">
+              {meaningImg ? (
+                <img
+                  src={meaningImg}
+                  alt={ov("A02", "meaningTitle", "Brand Story")}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#071D42] to-[#050C19] p-8 text-center font-display text-lg font-bold text-[#00C9EF]">
+                  THE MEANING OF GIEO
+                </div>
+              )}
+            </div>
+
+            <div className="order-1 rounded-2xl border border-slate-200 bg-slate-50 p-8 lg:order-2">
+          
+              <h2 className="mt-2 font-display text-2xl font-bold text-[#050C19]">
+                {ov("A02", "meaningTitle", isVi ? "Câu chuyện thương hiệu" : "Our Brand Story")}
+              </h2>
+              <p className="mt-4 leading-relaxed text-slate-600">
+                {ov(
+                  "A02",
+                  "meaningDesc",
+                  isVi
+                    ? "GIEO bắt nguồn từ hành động gieo một hạt giống để khởi đầu sự phát triển. Trong sáng tạo, đó là ý tưởng; trong kinh doanh, đó là cơ hội; trong cộng đồng, đó là giá trị được trao truyền. PARTNER thể hiện tinh thần đồng hành, hợp tác và cùng phát triển trên nền tảng tin cậy."
+                    : "GIEO takes its name from the act of sowing a seed to begin a journey of growth. In creativity, that seed is an idea; in business, an opportunity; in community, a value passed forward. PARTNER expresses a commitment to collaboration, trust and shared growth."
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* A04 · Sow Ideas / Grow Impact */}
@@ -293,10 +316,7 @@ export default async function AboutPage() {
 
           <div className="flex flex-col justify-between rounded-2xl bg-[#071D42] p-8 text-white">
             <div>
-              <span className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-                DISCOVER OUR CAPABILITIES
-              </span>
-              <h3 className="mt-3 font-display text-2xl font-bold">
+              <h3 className="font-display text-2xl font-bold">
                 {isVi ? "Hồ sơ năng lực GIEO & Partner" : "GIEO & Partner Company Profile"}
               </h3>
               <p className="mt-3 text-sm text-slate-300">
@@ -315,13 +335,26 @@ export default async function AboutPage() {
               )}
             </div>
             <div className="mt-6">
-              <Link
-                href="/company-profile"
-                className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
-              >
-                {isVi ? "Tải hồ sơ" : "Download company profile"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              {profileDownloadHref ? (
+                <a
+                  href={profileDownloadHref}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
+                >
+                  {isVi ? "Tải hồ sơ" : "Download company profile"}
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              ) : (
+                <Link
+                  href="/company-profile"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#00C9EF] px-6 py-3 text-sm font-bold text-[#050C19] hover:bg-white"
+                >
+                  {isVi ? "Tải hồ sơ" : "Download company profile"}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
             </div>
           </div>
         </div>

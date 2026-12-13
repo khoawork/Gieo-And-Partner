@@ -16,10 +16,7 @@ export default async function StartProjectPage({
     <div>
       <section className="gieo-hero-bg flex min-h-[60vh] items-center text-white">
         <div className="mx-auto w-full max-w-4xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-            START A PROJECT
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold sm:text-5xl">
             {isVi ? "Hợp tác cùng GIEO" : "Start a Project with GIEO"}
           </h1>
           <p className="mt-4 text-lg text-slate-200">

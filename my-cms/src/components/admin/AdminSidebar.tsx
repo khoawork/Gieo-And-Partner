@@ -7,14 +7,17 @@ import {
   LayoutDashboard,
   FileText,
   Database,
-  Images,
   Globe,
   Users,
   LogOut,
   Menu,
   X,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FolderTree,
+  Palette,
+  LayoutTemplate,
 } from "lucide-react";
 import { GieoLogo } from "@/components/ui/GieoLogo";
 import { EDITABLE_PAGES } from "@/data/page-sections";
@@ -28,19 +31,22 @@ const roleLabels: Record<UserRole, string> = {
 
 const navigation = [
   { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/pages", label: "Trang", icon: FileText, isPagesGroup: true },
+  { href: "/pages", label: "Trang nội dung", icon: FileText, isPagesGroup: true },
   { href: "/posts", label: "Nội dung & Dự án", icon: Database },
   { href: "/categories", label: "Chuyên mục", icon: FolderTree },
-  { href: "/media", label: "Thư viện Media (R2)", icon: Images },
+  { href: "/header-footer", label: "Header & Footer", icon: LayoutTemplate },
+  { href: "/pages/branding", label: "Nhận diện & Chính sách", icon: Palette },
   { href: "/settings", label: "Cài đặt & Hộp thư", icon: Globe },
   { href: "/users", label: "Tài khoản", icon: Users, adminOnly: true },
 ];
 
 function AdminNavigation({
   user,
+  collapsed = false,
   onNavigate,
 }: {
   user: AuthPayload;
+  collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -60,14 +66,39 @@ function AdminNavigation({
       >
         {navigation.map(({ href, label, icon: Icon, adminOnly, isPagesGroup }) => {
           if (adminOnly && user.role !== "ADMIN") return null;
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active =
+            pathname === href ||
+            (href !== "/pages/branding" && pathname.startsWith(`${href}/`));
 
           if (isPagesGroup) {
+            if (collapsed) {
+              return (
+                <Link
+                  key={href}
+                  href="/pages/home"
+                  title={label}
+                  className={`flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    pathname.startsWith("/pages/") && pathname !== "/pages/branding"
+                      ? "bg-[#071D42] text-white"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-[#1240FF]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                </Link>
+              );
+            }
+
             return (
-              <details key={href} open={active || pathname === "/dashboard"}>
+              <details
+                key={href}
+                open={
+                  (pathname.startsWith("/pages/") && pathname !== "/pages/branding") ||
+                  pathname === "/dashboard"
+                }
+              >
                 <summary
                   className={`group flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors [&::-webkit-details-marker]:hidden ${
-                    active
+                    pathname.startsWith("/pages/") && pathname !== "/pages/branding"
                       ? "bg-[#D5E9FC]/50 text-[#1240FF]"
                       : "text-slate-700 hover:bg-slate-100 hover:text-[#1240FF]"
                   }`}
@@ -77,7 +108,7 @@ function AdminNavigation({
                   <ChevronDown className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" />
                 </summary>
                 <ul className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-2.5">
-                  {EDITABLE_PAGES.map((p) => {
+                  {EDITABLE_PAGES.filter((p) => p.slug !== "branding").map((p) => {
                     const pageActive = pathname === `/pages/${p.slug}`;
                     return (
                       <li key={p.slug}>
@@ -105,15 +136,18 @@ function AdminNavigation({
               key={href}
               href={href}
               onClick={onNavigate}
+              title={collapsed ? label : undefined}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                collapsed ? "justify-center" : "gap-3"
+              } ${
                 active
                   ? "bg-[#071D42] text-white shadow-xs"
                   : "text-slate-700 hover:bg-slate-100 hover:text-[#1240FF]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {label}
+              {!collapsed && <span>{label}</span>}
             </Link>
           );
         })}
@@ -126,12 +160,14 @@ function AdminNavigation({
         >
           {user.name.trim().slice(0, 1).toUpperCase() || "G"}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[#050C19]">
-            {user.name}
-          </p>
-          <p className="text-xs text-slate-500">{roleLabels[user.role]}</p>
-        </div>
+        {!collapsed && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[#050C19]">
+              {user.name}
+            </p>
+            <p className="text-xs text-slate-500">{roleLabels[user.role]}</p>
+          </div>
+        )}
         <button
           type="button"
           onClick={handleLogout}
@@ -147,17 +183,37 @@ function AdminNavigation({
 }
 
 export function AdminSidebar({ user }: { user: AuthPayload }) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-4">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
-          <GieoLogo variant="dark" className="h-6" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
-            CMS
-          </span>
+    <aside
+      className={`hidden shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-300 lg:flex ${
+        collapsed ? "w-20" : "w-64"
+      }`}
+    >
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
+        <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
+          <GieoLogo variant="dark" className="h-6 shrink-0" />
+          {!collapsed && (
+            <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
+              CMS
+            </span>
+          )}
         </Link>
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#071D42]"
+        >
+          {collapsed ? (
+            <ChevronRight className="h-4 w-4" />
+          ) : (
+            <ChevronLeft className="h-4 w-4" />
+          )}
+        </button>
       </div>
-      <AdminNavigation user={user} />
+      <AdminNavigation user={user} collapsed={collapsed} />
     </aside>
   );
 }
