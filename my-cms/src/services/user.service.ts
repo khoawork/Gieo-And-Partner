@@ -3,6 +3,8 @@ import { toUserModel, type UserModel } from "@/models/user.model";
 import { hashPassword, verifyPassword, signToken } from "@/lib/auth";
 import type { CreateUserInput, UpdateUserInput } from "@/validators/user.validator";
 
+export class InvalidCredentialsError extends Error {}
+
 export const userService = {
   async listUsers(): Promise<UserModel[]> {
     const users = await userRepository.findAll();
@@ -59,12 +61,8 @@ export const userService = {
 
   async authenticate(email: string, password: string) {
     const user = await userRepository.findByEmail(email);
-    if (!user || !user.isActive) {
-      throw new Error("Invalid credentials");
-    }
-    const valid = await verifyPassword(password, user.passwordHash);
-    if (!valid) {
-      throw new Error("Invalid credentials");
+    if (!user?.isActive || !(await verifyPassword(password, user.passwordHash))) {
+      throw new InvalidCredentialsError();
     }
     const token = await signToken({
       userId: user.id,

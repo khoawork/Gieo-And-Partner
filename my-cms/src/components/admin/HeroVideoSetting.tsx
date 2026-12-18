@@ -115,7 +115,7 @@ export function HeroVideoSetting({ initialUrl }: { initialUrl: string }) {
           ) : (
             <UploadCloud className="h-4 w-4" />
           )}
-          <span>{uploading ? "Đang tải lên R2..." : "Upload Video R2"}</span>
+          <span>{uploading ? "Đang tải lên R2..." : "T?i video"}</span>
           <input
             type="file"
             accept="video/mp4,video/webm,video/ogg"

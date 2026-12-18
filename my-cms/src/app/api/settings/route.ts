@@ -1,17 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { supabase } from "@/lib/supabase";
+import { revalidateTag } from "next/cache";
+import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
+import { siteSettingsRepository } from "@/repositories/site-settings.repository";
 import { requireAuth } from "@/middlewares/auth.middleware";
 import { SITE_APPEARANCE_KEY, siteAppearanceSchema } from "@/data/site-appearance";
 
 export async function GET() {
-  const { data, error } = await supabase
-    .from("gieo_site_settings")
-    .select("*");
-  if (error) {
-    return NextResponse.json({ success: true, data: [] });
-  }
-  return NextResponse.json({ success: true, data: data ?? [] });
+  const data = await siteSettingsRepository.list().catch(() => []);
+  return NextResponse.json({ success: true, data });
 }
 
 export async function POST(req: NextRequest) {
@@ -38,26 +34,14 @@ export async function POST(req: NextRequest) {
       ? valueVi
       : String(body.valueEn ?? valueVi).trim();
 
-    const { data, error } = await supabase
-      .from("gieo_site_settings")
-      .upsert(
-        {
-          key,
-          valueVi,
-          valueEn,
-          updatedAt: new Date().toISOString(),
-        },
-        { onConflict: "key" }
-      )
-      .select("*")
-      .single();
-
-    if (error) throw new Error(error.message);
+    const data = await siteSettingsRepository.upsert({ key, valueVi, valueEn });
     if (key === SITE_APPEARANCE_KEY) {
       revalidateTag(SITE_APPEARANCE_KEY, { expire: 0 });
+    } else if (key === "hero_video_url") {
+      revalidateTag(CMS_CACHE_TAGS.heroVideo, { expire: 0 });
+    } else if (key.startsWith("page_")) {
+      revalidateTag(CMS_CACHE_TAGS.pageSections, { expire: 0 });
     }
-    revalidateTag("cms-data", "max");
-    revalidatePath("/", "layout");
     return NextResponse.json({ success: true, data });
   } catch (error) {
     return NextResponse.json(

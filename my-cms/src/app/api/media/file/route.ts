@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFromR2 } from "@/lib/r2";
+import { readMediaObject } from "@/lib/media-storage";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -10,26 +10,37 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const obj = await getFromR2(key);
+    const obj = await readMediaObject(key, req.headers.get("range") ?? undefined);
     const body = obj.Body;
     if (!body) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const bytes = await body.transformToByteArray();
     const headers: Record<string, string> = {
       "Content-Type": obj.ContentType || "application/octet-stream",
       "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "sandbox; default-src 'none'",
     };
+    if (obj.AcceptRanges) headers["Accept-Ranges"] = obj.AcceptRanges;
+    if (obj.ContentRange) headers["Content-Range"] = obj.ContentRange;
+    if (obj.ContentLength !== undefined) headers["Content-Length"] = String(obj.ContentLength);
 
     if (isDownload) {
       const rawName = key.split("/").pop() || "company-profile";
-      const cleanName = rawName.replace(/^\d+-[a-z0-9]+-/, "") || rawName;
+      const cleanName = (rawName.replace(/^\d+-[a-z0-9]+-/, "") || rawName)
+        .replace(/[^\x20-\x7e]|["\\]/g, "_");
       headers["Content-Disposition"] = `attachment; filename="${cleanName}"`;
     }
 
-    return new NextResponse(Buffer.from(bytes), { headers });
-  } catch {
-    return NextResponse.json({ error: "File not found in R2" }, { status: 404 });
+    return new NextResponse(body.transformToWebStream(), {
+      status: obj.ContentRange ? 206 : 200,
+      headers,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "InvalidRange") {
+      return NextResponse.json({ error: "Invalid byte range" }, { status: 416 });
+    }
+    return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 }

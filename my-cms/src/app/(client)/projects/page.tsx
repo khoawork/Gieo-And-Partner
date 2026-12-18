@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, Lightbulb } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides } from "@/lib/page-content";
 import { postService } from "@/services/post.service";
 import { categoryService } from "@/services/category.service";
+import Loading from "../loading";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,14 @@ export default async function ProjectsPage({
   const sp = await searchParams;
   const activeCategory = sp.category || "";
   const page = Number(sp.page || "1");
+  return (
+    <Suspense key={JSON.stringify([activeCategory, page])} fallback={<Loading />}>
+      <ProjectsContent activeCategory={activeCategory} page={page} />
+    </Suspense>
+  );
+}
+
+async function ProjectsContent({ activeCategory, page }: { activeCategory: string; page: number }) {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
 

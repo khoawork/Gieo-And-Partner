@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { mediaRepository } from "@/repositories/media.repository";
 import { toMediaModel, type MediaModel } from "@/models/media.model";
-import { deleteFromR2, uploadToR2 } from "@/lib/r2";
+import { deleteMediaObject, uploadMediaObject } from "@/lib/media-storage";
 import type { UpdateMediaInput } from "@/validators/media.validator";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -65,32 +66,37 @@ export const mediaService = {
 
     const folder = (params.folder || "uploads").replace(/[^a-z0-9/_-]/gi, "");
     const safeName = sanitizeFilename(file.name || "file");
-    const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
-    const r2Key = `${folder}/${uniqueName}`;
+    const uniqueName = `${Date.now()}-${randomUUID().replace(/-/g, "")}-${safeName}`;
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const { url } = await uploadToR2({
+    const { key, url } = await uploadMediaObject({
       buffer,
-      key: r2Key,
+      key: `${folder}/${uniqueName}`,
       contentType: file.type,
     });
 
-    const created = await mediaRepository.create({
-      filename: uniqueName,
-      originalName: file.name,
-      mimeType: file.type,
-      size: file.size,
-      r2Key,
-      url,
-      altVi: params.altVi || null,
-      altEn: params.altEn || null,
-      folder,
-      uploadedById: params.uploadedById || null,
-    });
-
-    return toMediaModel(created);
+    try {
+      const created = await mediaRepository.create({
+        filename: uniqueName,
+        originalName: file.name,
+        mimeType: file.type,
+        size: file.size,
+        r2Key: key,
+        url,
+        altVi: params.altVi || null,
+        altEn: params.altEn || null,
+        folder,
+        uploadedById: params.uploadedById || null,
+      });
+      return toMediaModel(created);
+    } catch (error) {
+      await deleteMediaObject(key).catch((cleanupError) => {
+        console.error("Could not remove media after saving metadata failed", cleanupError);
+      });
+      throw error;
+    }
   },
 
   async updateMedia(id: string, input: UpdateMediaInput): Promise<MediaModel> {
@@ -107,11 +113,7 @@ export const mediaService = {
     if (!existing) {
       throw new Error("Media not found");
     }
-    try {
-      await deleteFromR2(existing.r2Key);
-    } catch {
-      // Continue DB deletion even if R2 object was already removed
-    }
+    await deleteMediaObject(existing.r2Key);
     await mediaRepository.delete(id);
   },
 };

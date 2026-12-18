@@ -36,11 +36,12 @@ export const postRepository = {
 
     let categoryId: string | undefined;
     if (params.categorySlug) {
-      const { data: cat } = await supabase
+      const { data: cat, error } = await supabase
         .from("gieo_categories")
         .select("id")
         .eq("slug", params.categorySlug)
         .maybeSingle();
+      if (error) throw new Error(error.message);
       if (!cat) return [[], 0];
       categoryId = cat.id;
     }
@@ -66,7 +67,7 @@ export const postRepository = {
       .order("createdAt", { ascending: false })
       .range(from, to);
 
-    if (error) return [[], 0];
+    if (error) throw new Error(error.message);
     return [(data ?? []) as unknown as PostWithRelations[], count ?? 0];
   },
 
@@ -80,13 +81,14 @@ export const postRepository = {
     return (data as unknown as PostWithRelations) ?? null;
   },
 
-  async findBySlug(slug: string): Promise<PostWithRelations | null> {
-    const { data, error } = await supabase
+  async findBySlug(slug: string, status?: PostStatus): Promise<PostWithRelations | null> {
+    let query = supabase
       .from("gieo_posts")
       .select(POST_SELECT)
-      .eq("slug", slug)
-      .maybeSingle();
-    if (error) return null;
+      .eq("slug", slug);
+    if (status) query = query.eq("status", status);
+    const { data, error } = await query.maybeSingle();
+    if (error) throw new Error(error.message);
     return (data as unknown as PostWithRelations) ?? null;
   },
 

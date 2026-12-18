@@ -59,42 +59,42 @@ export default async function DashboardPage() {
       value: String(totalPosts).padStart(2, "0"),
       statusText: `${publishedCount} công khai`,
       icon: FileText,
-      href: "/posts",
+      href: "/admin/posts",
     },
     {
       label: "Chuyên mục",
       value: String(categoriesCount).padStart(2, "0"),
       statusText: "Đang hoạt động",
       icon: FolderTree,
-      href: "/categories",
+      href: "/admin/categories",
     },
     {
       label: "Header & Footer",
       value: "02",
       statusText: "Logo & Menu",
       icon: LayoutTemplate,
-      href: "/header-footer",
+      href: "/admin/header-footer",
     },
     {
       label: "Yêu cầu & Ứng tuyển",
       value: String(inboxCount).padStart(2, "0"),
       statusText: "Hộp thư khách hàng",
       icon: Mail,
-      href: "/settings",
+      href: "/admin/settings",
     },
     {
       label: "Tài khoản quản trị",
       value: String(usersCount).padStart(2, "0"),
       statusText: "Phân quyền CMS",
       icon: Users,
-      href: "/users",
+      href: "/admin/users",
     },
     {
       label: "Trang nội dung",
       value: "09",
       statusText: "Biên tập trực tiếp",
       icon: Database,
-      href: "/pages/home",
+      href: "/admin/pages/home",
     },
   ];
 
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
               </p>
             </div>
             <Link
-              href="/posts"
+              href="/admin/posts"
               className="text-xs font-semibold text-[#1240FF] hover:underline"
             >
               Xem tất cả
@@ -212,7 +212,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={post.id}>
                     <Link
-                      href="/posts"
+                      href="/admin/posts"
                       className="group flex min-h-14 items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#D5E9FC]/25"
                     >
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#D5E9FC]/60 text-[#1240FF]">
@@ -260,7 +260,7 @@ export default async function DashboardPage() {
                 </h2>
               </div>
               <Link
-                href="/settings"
+                href="/admin/settings"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#1240FF] hover:underline"
               >
                 <span>Hộp thư</span>

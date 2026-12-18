@@ -86,7 +86,7 @@ export async function Footer({
               <Link
                 key={item.href}
                 href={item.href}
-                className={item.href === "/dashboard" ? "text-slate-500 hover:text-[#00C9EF]" : "hover:text-white"}
+                className={item.href === "/admin" ? "text-slate-500 hover:text-[#00C9EF]" : "hover:text-white"}
               >
                 {item[locale]}
               </Link>

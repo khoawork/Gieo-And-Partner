@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/dashboard", destination: "/admin", permanent: false },
+      {
+        source: "/:section(login|posts|categories|header-footer|settings|users)",
+        destination: "/admin/:section",
+        permanent: false,
+      },
+      { source: "/pages/:slug", destination: "/admin/pages/:slug", permanent: false },
+    ];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

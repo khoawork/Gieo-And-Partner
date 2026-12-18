@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowUp,
@@ -32,6 +33,7 @@ export function HeaderFooterEditor({
   initialFooterDescVi: string;
   initialFooterDescEn: string;
 }) {
+  const router = useRouter();
   const [logoUrl, setLogoUrl] = useState(initialAppearance.logoUrl);
   const [headerOrder, setHeaderOrder] = useState<string[]>(() =>
     orderNavigation("header", initialAppearance.header).map((i) => i.href)
@@ -138,6 +140,7 @@ export function HeaderFooterEditor({
         }),
       ]);
 
+      router.refresh();
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
@@ -274,7 +277,7 @@ export function HeaderFooterEditor({
             ) : (
               <UploadCloud className="h-4 w-4" />
             )}
-            <span>{uploading ? "Đang tải lên R2..." : "Upload Logo R2"}</span>
+            <span>{uploading ? "Đang tải lên R2..." : "T?i ?nh logo"}</span>
             <input
               type="file"
               accept="image/*"

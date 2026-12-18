@@ -302,7 +302,7 @@ export function PageSectionEditor({
                             ) : (
                               <UploadCloud className="h-4 w-4" />
                             )}
-                            <span>Upload R2</span>
+                            <span>T?i t?p</span>
                             <input
                               type="file"
                               accept={
@@ -642,7 +642,7 @@ export function PageSectionEditor({
                                           ) : (
                                             <UploadCloud className="h-3 w-3" />
                                           )}
-                                          <span>Upload R2</span>
+                                          <span>T?i t?p</span>
                                           <input
                                             type="file"
                                             accept="image/*"
@@ -720,7 +720,7 @@ export function PageSectionEditor({
                                               )
                                             )
                                           }
-                                          placeholder="URL ảnh (hoặc bấm Upload R2)"
+                                          placeholder="URL ảnh (hoặc bấm T?i t?p)"
                                           className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 focus:border-[#1240FF] focus:outline-none"
                                         />
                                       </div>

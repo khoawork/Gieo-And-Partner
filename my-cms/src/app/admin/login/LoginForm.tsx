@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Loader2, Lock } from "lucide-react";
 import { GieoLogo } from "@/components/ui/GieoLogo";
 
-export default function LoginPage() {
+export function LoginForm({ logoUrl }: { logoUrl: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("admin@gieopartner.vn");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ export default function LoginPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Invalid credentials");
       }
-      router.push("/dashboard");
+      router.push("/admin");
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -40,12 +40,12 @@ export default function LoginPage() {
     <div className="gieo-hero-bg flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl sm:p-10">
         <div className="flex flex-col items-center text-center">
-          <GieoLogo variant="dark" className="h-9" />
+          <GieoLogo src={logoUrl} variant="dark" className="h-9" />
           <h1 className="mt-5 font-display text-2xl font-bold text-[#050C19]">
             GIEO CMS Admin
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Sign in to manage content &amp; Cloudflare R2 media
+            Sign in to manage content &amp; media
           </p>
         </div>
 

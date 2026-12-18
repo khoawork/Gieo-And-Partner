@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
 import { categoryRepository } from "@/repositories/category.repository";
 import { toCategoryModel, type CategoryModel } from "@/models/category.model";
 import type {
@@ -6,8 +7,6 @@ import type {
   UpdateCategoryInput,
 } from "@/validators/category.validator";
 import type { CategoryType } from "@/types";
-
-const isDev = process.env.NODE_ENV === "development";
 
 async function runListCategories(type?: CategoryType): Promise<CategoryModel[]> {
   const categories = await categoryRepository.findAll(type);
@@ -17,12 +16,16 @@ async function runListCategories(type?: CategoryType): Promise<CategoryModel[]> 
 const cachedListCategories = unstable_cache(
   runListCategories,
   ["categories-list"],
-  { revalidate: 120, tags: ["cms-data"] }
+  { revalidate: 120, tags: [CMS_CACHE_TAGS.categories] }
 );
 
 export const categoryService = {
   async listCategories(type?: CategoryType): Promise<CategoryModel[]> {
-    return isDev ? runListCategories(type) : cachedListCategories(type);
+    try {
+      return await cachedListCategories(type);
+    } catch {
+      return [];
+    }
   },
 
   async getCategoryById(id: string): Promise<CategoryModel | null> {

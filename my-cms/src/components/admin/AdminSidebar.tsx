@@ -30,14 +30,14 @@ const roleLabels: Record<UserRole, string> = {
 };
 
 const navigation = [
-  { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/pages", label: "Trang nội dung", icon: FileText, isPagesGroup: true },
-  { href: "/posts", label: "Nội dung & Dự án", icon: Database },
-  { href: "/categories", label: "Chuyên mục", icon: FolderTree },
-  { href: "/header-footer", label: "Header & Footer", icon: LayoutTemplate },
-  { href: "/pages/branding", label: "Nhận diện & Chính sách", icon: Palette },
-  { href: "/settings", label: "Cài đặt & Hộp thư", icon: Globe },
-  { href: "/users", label: "Tài khoản", icon: Users, adminOnly: true },
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/admin/pages", label: "Trang nội dung", icon: FileText, isPagesGroup: true },
+  { href: "/admin/posts", label: "Nội dung & Dự án", icon: Database },
+  { href: "/admin/categories", label: "Chuyên mục", icon: FolderTree },
+  { href: "/admin/header-footer", label: "Header & Footer", icon: LayoutTemplate },
+  { href: "/admin/pages/branding", label: "Nhận diện & Chính sách", icon: Palette },
+  { href: "/admin/settings", label: "Cài đặt & Hộp thư", icon: Globe },
+  { href: "/admin/users", label: "Tài khoản", icon: Users, adminOnly: true },
 ];
 
 function AdminNavigation({
@@ -54,7 +54,7 @@ function AdminNavigation({
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    router.push("/admin/login");
     router.refresh();
   }
 
@@ -66,19 +66,17 @@ function AdminNavigation({
       >
         {navigation.map(({ href, label, icon: Icon, adminOnly, isPagesGroup }) => {
           if (adminOnly && user.role !== "ADMIN") return null;
-          const active =
-            pathname === href ||
-            (href !== "/pages/branding" && pathname.startsWith(`${href}/`));
+          const active = pathname === href;
 
           if (isPagesGroup) {
             if (collapsed) {
               return (
                 <Link
                   key={href}
-                  href="/pages/home"
+                  href="/admin/pages/home"
                   title={label}
                   className={`flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    pathname.startsWith("/pages/") && pathname !== "/pages/branding"
+                    pathname.startsWith("/admin/pages/") && pathname !== "/admin/pages/branding"
                       ? "bg-[#071D42] text-white"
                       : "text-slate-700 hover:bg-slate-100 hover:text-[#1240FF]"
                   }`}
@@ -92,13 +90,13 @@ function AdminNavigation({
               <details
                 key={href}
                 open={
-                  (pathname.startsWith("/pages/") && pathname !== "/pages/branding") ||
-                  pathname === "/dashboard"
+                  (pathname.startsWith("/admin/pages/") && pathname !== "/admin/pages/branding") ||
+                  pathname === "/admin"
                 }
               >
                 <summary
                   className={`group flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors [&::-webkit-details-marker]:hidden ${
-                    pathname.startsWith("/pages/") && pathname !== "/pages/branding"
+                    pathname.startsWith("/admin/pages/") && pathname !== "/admin/pages/branding"
                       ? "bg-[#D5E9FC]/50 text-[#1240FF]"
                       : "text-slate-700 hover:bg-slate-100 hover:text-[#1240FF]"
                   }`}
@@ -109,11 +107,11 @@ function AdminNavigation({
                 </summary>
                 <ul className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-2.5">
                   {EDITABLE_PAGES.filter((p) => p.slug !== "branding").map((p) => {
-                    const pageActive = pathname === `/pages/${p.slug}`;
+                    const pageActive = pathname === `/admin/pages/${p.slug}`;
                     return (
                       <li key={p.slug}>
                         <Link
-                          href={`/pages/${p.slug}`}
+                          href={`/admin/pages/${p.slug}`}
                           onClick={onNavigate}
                           className={`block rounded-md px-2.5 py-2 text-xs font-medium transition-colors ${
                             pageActive
@@ -182,7 +180,7 @@ function AdminNavigation({
   );
 }
 
-export function AdminSidebar({ user }: { user: AuthPayload }) {
+export function AdminSidebar({ user, logoUrl }: { user: AuthPayload; logoUrl: string }) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -192,8 +190,12 @@ export function AdminSidebar({ user }: { user: AuthPayload }) {
       }`}
     >
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
-        <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-          <GieoLogo variant="dark" className="h-6 shrink-0" />
+        <Link href="/admin" className="flex items-center gap-2.5 overflow-hidden">
+          <GieoLogo
+            src={logoUrl}
+            variant="dark"
+            className={`h-6 shrink-0 ${collapsed ? "max-w-6" : "max-w-28"}`}
+          />
           {!collapsed && (
             <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
               CMS
@@ -218,7 +220,7 @@ export function AdminSidebar({ user }: { user: AuthPayload }) {
   );
 }
 
-export function AdminMobileNav({ user }: { user: AuthPayload }) {
+export function AdminMobileNav({ user, logoUrl }: { user: AuthPayload; logoUrl: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -250,7 +252,7 @@ export function AdminMobileNav({ user }: { user: AuthPayload }) {
           <div className="relative z-10 flex w-72 max-w-[calc(100%-2rem)] flex-col border-r border-slate-200 bg-white shadow-xl">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
               <div className="flex items-center gap-2">
-                <GieoLogo variant="dark" className="h-6" />
+                <GieoLogo src={logoUrl} variant="dark" className="h-6 max-w-28" />
                 <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
                   CMS
                 </span>

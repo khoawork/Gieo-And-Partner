@@ -19,8 +19,8 @@ export const updateUserSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().trim().email("Email không hợp lệ."),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu."),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

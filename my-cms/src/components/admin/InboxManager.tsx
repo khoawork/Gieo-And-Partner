@@ -144,7 +144,7 @@ export function InboxManager({
                     rel="noreferrer"
                     className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#1240FF] underline"
                   >
-                    Xem tài liệu đính kèm (R2)
+                    Xem tài liệu đính kèm
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
@@ -192,7 +192,7 @@ export function InboxManager({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[#1240FF] underline"
                 >
-                  Tải CV (R2)
+                  Tải CV
                   <ExternalLink className="h-3 w-3" />
                 </a>
                 {app.portfolioUrl && (

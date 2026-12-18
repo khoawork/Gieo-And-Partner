@@ -1,145 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
-
-async function ensureTables() {
-  const statements = [
-    `CREATE TABLE IF NOT EXISTS \`gieo_users\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`name\` VARCHAR(191) NOT NULL,
-      \`email\` VARCHAR(191) NOT NULL,
-      \`passwordHash\` VARCHAR(191) NOT NULL,
-      \`role\` ENUM('ADMIN', 'EDITOR', 'AUTHOR') NOT NULL DEFAULT 'EDITOR',
-      \`avatarUrl\` VARCHAR(191) NULL,
-      \`isActive\` BOOLEAN NOT NULL DEFAULT true,
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-      UNIQUE INDEX \`gieo_users_email_key\`(\`email\`),
-      PRIMARY KEY (\`id\`)
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_categories\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`slug\` VARCHAR(191) NOT NULL,
-      \`nameVi\` VARCHAR(191) NOT NULL,
-      \`nameEn\` VARCHAR(191) NOT NULL,
-      \`descriptionVi\` TEXT NULL,
-      \`descriptionEn\` TEXT NULL,
-      \`type\` ENUM('INSIGHT', 'PROJECT', 'SERVICE') NOT NULL DEFAULT 'INSIGHT',
-      \`order\` INT NOT NULL DEFAULT 0,
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-      UNIQUE INDEX \`gieo_categories_slug_key\`(\`slug\`),
-      PRIMARY KEY (\`id\`)
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_media\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`filename\` VARCHAR(191) NOT NULL,
-      \`originalName\` VARCHAR(191) NOT NULL,
-      \`mimeType\` VARCHAR(191) NOT NULL,
-      \`size\` INT NOT NULL,
-      \`r2Key\` VARCHAR(191) NOT NULL,
-      \`url\` TEXT NOT NULL,
-      \`altVi\` VARCHAR(191) NULL,
-      \`altEn\` VARCHAR(191) NULL,
-      \`folder\` VARCHAR(191) NOT NULL DEFAULT 'uploads',
-      \`uploadedById\` VARCHAR(191) NULL,
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-      UNIQUE INDEX \`gieo_media_r2Key_key\`(\`r2Key\`),
-      PRIMARY KEY (\`id\`),
-      CONSTRAINT \`gieo_media_uploadedById_fkey\` FOREIGN KEY (\`uploadedById\`) REFERENCES \`gieo_users\`(\`id\`) ON DELETE SET NULL ON UPDATE CASCADE
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_posts\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`slug\` VARCHAR(191) NOT NULL,
-      \`type\` ENUM('INSIGHT', 'PROJECT') NOT NULL DEFAULT 'INSIGHT',
-      \`status\` ENUM('DRAFT', 'PUBLISHED', 'ARCHIVED') NOT NULL DEFAULT 'DRAFT',
-      \`titleVi\` VARCHAR(191) NOT NULL,
-      \`titleEn\` VARCHAR(191) NOT NULL,
-      \`excerptVi\` TEXT NULL,
-      \`excerptEn\` TEXT NULL,
-      \`contentVi\` LONGTEXT NOT NULL,
-      \`contentEn\` LONGTEXT NOT NULL,
-      \`featuredImageId\` VARCHAR(191) NULL,
-      \`categoryId\` VARCHAR(191) NULL,
-      \`authorId\` VARCHAR(191) NULL,
-      \`clientName\` VARCHAR(191) NULL,
-      \`partnerName\` VARCHAR(191) NULL,
-      \`timeline\` VARCHAR(191) NULL,
-      \`location\` VARCHAR(191) NULL,
-      \`roleVi\` VARCHAR(191) NULL,
-      \`roleEn\` VARCHAR(191) NULL,
-      \`tags\` VARCHAR(191) NULL,
-      \`isFeatured\` BOOLEAN NOT NULL DEFAULT false,
-      \`publishedAt\` DATETIME(3) NULL,
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-      UNIQUE INDEX \`gieo_posts_slug_key\`(\`slug\`),
-      INDEX \`gieo_posts_type_status_idx\`(\`type\`, \`status\`),
-      INDEX \`gieo_posts_categoryId_idx\`(\`categoryId\`),
-      PRIMARY KEY (\`id\`),
-      CONSTRAINT \`gieo_posts_featuredImageId_fkey\` FOREIGN KEY (\`featuredImageId\`) REFERENCES \`gieo_media\`(\`id\`) ON DELETE SET NULL ON UPDATE CASCADE,
-      CONSTRAINT \`gieo_posts_categoryId_fkey\` FOREIGN KEY (\`categoryId\`) REFERENCES \`gieo_categories\`(\`id\`) ON DELETE SET NULL ON UPDATE CASCADE,
-      CONSTRAINT \`gieo_posts_authorId_fkey\` FOREIGN KEY (\`authorId\`) REFERENCES \`gieo_users\`(\`id\`) ON DELETE SET NULL ON UPDATE CASCADE
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_inquiries\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`fullName\` VARCHAR(191) NOT NULL,
-      \`company\` VARCHAR(191) NULL,
-      \`phone\` VARCHAR(191) NOT NULL,
-      \`email\` VARCHAR(191) NOT NULL,
-      \`services\` TEXT NOT NULL,
-      \`budget\` VARCHAR(191) NULL,
-      \`timeline\` VARCHAR(191) NULL,
-      \`brief\` TEXT NOT NULL,
-      \`attachmentUrl\` TEXT NULL,
-      \`consent\` BOOLEAN NOT NULL DEFAULT true,
-      \`status\` VARCHAR(191) NOT NULL DEFAULT 'NEW',
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      PRIMARY KEY (\`id\`)
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_job_applications\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`fullName\` VARCHAR(191) NOT NULL,
-      \`email\` VARCHAR(191) NOT NULL,
-      \`phone\` VARCHAR(191) NOT NULL,
-      \`position\` VARCHAR(191) NOT NULL,
-      \`cvUrl\` TEXT NOT NULL,
-      \`portfolioUrl\` TEXT NULL,
-      \`about\` TEXT NULL,
-      \`consent\` BOOLEAN NOT NULL DEFAULT true,
-      \`status\` VARCHAR(191) NOT NULL DEFAULT 'NEW',
-      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-      PRIMARY KEY (\`id\`)
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-
-    `CREATE TABLE IF NOT EXISTS \`gieo_site_settings\` (
-      \`id\` VARCHAR(191) NOT NULL,
-      \`key\` VARCHAR(191) NOT NULL,
-      \`valueVi\` TEXT NOT NULL,
-      \`valueEn\` TEXT NOT NULL,
-      \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-      UNIQUE INDEX \`gieo_site_settings_key_key\`(\`key\`),
-      PRIMARY KEY (\`id\`)
-    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
-  ];
-
-  for (const sql of statements) {
-    await prisma.$executeRawUnsafe(sql);
-  }
-}
-
-async function seed() {
-  console.log("Ensuring GIEO CMS tables exist...");
-  await ensureTables();
-
-  const adminHash = await bcrypt.hash("GieoAdmin2027!", 10);
+async function seedData(prisma: Prisma.TransactionClient, adminHash: string) {
   const admin = await prisma.user.upsert({
     where: { email: "admin@gieopartner.vn" },
     update: {},
@@ -407,14 +269,31 @@ async function seed() {
     });
   }
 
-  console.log("GIEO & Partner CMS seed completed!");
+}
+
+async function seed() {
+  const databaseUrl = process.env.DATABASE_URL;
+  const adminPassword = "admin123@"
+  if (!databaseUrl || !adminPassword) {
+    throw new Error("Set DATABASE_URL and SEED_ADMIN_PASSWORD before running the seed.");
+  }
+
+  const url = new URL(databaseUrl);
+  const schema = process.env.SUPABASE_DB_SCHEMA?.trim();
+  if (schema) url.searchParams.set("schema", schema);
+
+  const adminHash = await bcrypt.hash(adminPassword, 10);
+  const prisma = new PrismaClient({ datasourceUrl: url.toString() });
+  try {
+    await prisma.$transaction((tx) => seedData(tx, adminHash), { timeout: 30000 });
+    console.log("GIEO & Partner CMS seed completed!");
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 seed()
   .catch((e) => {
     console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
+    process.exitCode = 1;
   });

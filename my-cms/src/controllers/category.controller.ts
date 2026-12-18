@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
+import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
 import { categoryService } from "@/services/category.service";
 import {
   createCategorySchema,
@@ -30,8 +31,8 @@ export const categoryController = {
         );
       }
       const category = await categoryService.createCategory(parsed.data);
-      revalidateTag("cms-data", "max");
-      revalidatePath("/", "layout");
+      revalidateTag(CMS_CACHE_TAGS.categories, { expire: 0 });
+      revalidateTag(CMS_CACHE_TAGS.posts, { expire: 0 });
       return NextResponse.json({ success: true, data: category }, { status: 201 });
     } catch (error) {
       return NextResponse.json(
@@ -55,8 +56,8 @@ export const categoryController = {
         );
       }
       const category = await categoryService.updateCategory(id, parsed.data);
-      revalidateTag("cms-data", "max");
-      revalidatePath("/", "layout");
+      revalidateTag(CMS_CACHE_TAGS.categories, { expire: 0 });
+      revalidateTag(CMS_CACHE_TAGS.posts, { expire: 0 });
       return NextResponse.json({ success: true, data: category });
     } catch (error) {
       return NextResponse.json(
@@ -72,8 +73,8 @@ export const categoryController = {
 
     try {
       await categoryService.deleteCategory(id);
-      revalidateTag("cms-data", "max");
-      revalidatePath("/", "layout");
+      revalidateTag(CMS_CACHE_TAGS.categories, { expire: 0 });
+      revalidateTag(CMS_CACHE_TAGS.posts, { expire: 0 });
       return NextResponse.json({ success: true });
     } catch (error) {
       return NextResponse.json(

@@ -1,9 +1,12 @@
 import Link from "next/link";
+import Form from "next/form";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides } from "@/lib/page-content";
 import { postService } from "@/services/post.service";
 import { categoryService } from "@/services/category.service";
+import Loading from "../loading";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +19,18 @@ export default async function InsightsPage({
   const activeCategory = sp.category || "";
   const search = sp.search || "";
   const page = Number(sp.page || "1");
+  return (
+    <Suspense key={JSON.stringify([activeCategory, search, page])} fallback={<Loading />}>
+      <InsightsContent activeCategory={activeCategory} search={search} page={page} />
+    </Suspense>
+  );
+}
+
+async function InsightsContent({ activeCategory, search, page }: {
+  activeCategory: string;
+  search: string;
+  page: number;
+}) {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
 
@@ -121,7 +136,7 @@ export default async function InsightsPage({
               ))}
             </div>
 
-            <form action="/insights" method="get" className="flex gap-2">
+            <Form action="/insights" className="flex gap-2">
               <input
                 type="text"
                 name="search"
@@ -135,7 +150,7 @@ export default async function InsightsPage({
               >
                 {isVi ? "Tìm" : "Search"}
               </button>
-            </form>
+            </Form>
           </div>
 
           {posts.length === 0 ? (

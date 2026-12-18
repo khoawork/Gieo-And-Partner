@@ -1,6 +1,9 @@
 import { unstable_cache } from "next/cache";
-import { supabase } from "@/lib/supabase";
+import { cache } from "react";
+import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
+import { siteSettingsRepository } from "@/repositories/site-settings.repository";
 import { SERVICES_DATA } from "@/data/gieo-content";
+import { pageImages } from "@/data/page-images";
 import type { Locale } from "@/types";
 
 export interface DynamicServiceItem {
@@ -58,21 +61,15 @@ export async function getServicesList(
 
 export type SectionOverrides = Record<string, { vi: string; en: string }>;
 
-const isDev = process.env.NODE_ENV === "development";
-
 async function loadPageSectionOverrides(
   pageSlug: string
 ): Promise<Record<string, SectionOverrides>> {
   const prefix = `page_${pageSlug}_`;
-  const { data, error } = await supabase
-    .from("gieo_site_settings")
-    .select("key, valueVi, valueEn")
-    .like("key", `${prefix}%`);
-
-  if (error || !data) return {};
+  const rows = await siteSettingsRepository.list({ prefix });
 
   const result: Record<string, SectionOverrides> = {};
-  for (const row of data) {
+  for (const row of rows) {
+    if (!row.key.startsWith(prefix)) continue;
     const rest = row.key.slice(prefix.length);
     const sepIdx = rest.indexOf("_");
     if (sepIdx === -1) continue;
@@ -90,35 +87,47 @@ async function loadPageSectionOverrides(
 const fetchPageSectionOverrides = unstable_cache(
   loadPageSectionOverrides,
   ["page-section-overrides"],
-  { revalidate: 60, tags: ["cms-data"] }
+  { revalidate: 60, tags: [CMS_CACHE_TAGS.pageSections] }
 );
 
-export async function getPageSectionOverrides(
+export const getPageSectionOverrides = cache(async (
   pageSlug: string
-): Promise<Record<string, SectionOverrides>> {
-  return isDev
-    ? loadPageSectionOverrides(pageSlug)
-    : fetchPageSectionOverrides(pageSlug);
-}
+): Promise<Record<string, SectionOverrides>> => {
+  let saved: Record<string, SectionOverrides>;
+  try {
+    saved = await fetchPageSectionOverrides(pageSlug);
+  } catch {
+    saved = {};
+  }
+
+  const sections = { ...saved };
+  for (const [sectionId, images] of Object.entries(pageImages[pageSlug] ?? {})) {
+    const defaults = Object.fromEntries(
+      Object.entries(images).map(([field, url]) => [field, { vi: url, en: url }])
+    );
+    sections[sectionId] = { ...defaults, ...saved[sectionId] };
+  }
+  return sections;
+});
 
 async function loadHeroVideoSetting(): Promise<{
   valueVi: string;
   valueEn: string;
 } | null> {
-  const { data } = await supabase
-    .from("gieo_site_settings")
-    .select("valueVi, valueEn")
-    .eq("key", "hero_video_url")
-    .maybeSingle();
+  const [data] = await siteSettingsRepository.list({ key: "hero_video_url" });
   return data ?? null;
 }
 
 const fetchHeroVideoSetting = unstable_cache(
   loadHeroVideoSetting,
   ["hero-video-setting"],
-  { revalidate: 60, tags: ["cms-data"] }
+  { revalidate: 60, tags: [CMS_CACHE_TAGS.heroVideo] }
 );
 
 export async function getHeroVideoSetting() {
-  return isDev ? loadHeroVideoSetting() : fetchHeroVideoSetting();
+  try {
+    return await fetchHeroVideoSetting();
+  } catch {
+    return null;
+  }
 }

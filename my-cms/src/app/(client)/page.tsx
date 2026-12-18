@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CheckCircle2, Compass, Layers, Lightbulb, ShieldCheck, Sparkles } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { postService } from "@/services/post.service";
@@ -54,6 +55,7 @@ export default async function HomePage() {
     (isVi ? heroSettingData?.valueVi : heroSettingData?.valueEn) ||
     heroSettingData?.valueVi ||
     "";
+  const heroImageUrl = ov("H01", "heroImageUrl", "");
 
   const whyGieo = [
     {
@@ -88,21 +90,32 @@ export default async function HomePage() {
       {/* H01 · Hero */}
       <section
         className={`relative flex min-h-[88vh] items-center overflow-hidden text-white sm:min-h-screen ${
-          heroVideoUrl ? "bg-black" : "gieo-hero-bg"
+          heroVideoUrl || heroImageUrl ? "bg-black" : "gieo-hero-bg"
         }`}
       >
-        {heroVideoUrl && (
-          <>
-            <video
-              src={heroVideoUrl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
-          </>
+        {heroVideoUrl ? (
+          <video
+            src={heroVideoUrl}
+            poster={heroImageUrl || undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        ) : heroImageUrl && (
+          <Image
+            src={heroImageUrl}
+            alt=""
+            fill
+            sizes="100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="pointer-events-none object-cover"
+          />
+        )}
+        {(heroVideoUrl || heroImageUrl) && (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050C19]/95 via-[#050C19]/65 to-[#050C19]/25" />
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
           <div className="max-w-3xl">

@@ -59,6 +59,13 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
               "GIEO & Partner works with businesses, organizations and communities to turn creative ideas into strategies, products, experiences and lasting impact.",
           },
           {
+            key: "heroImageUrl",
+            label: "Ảnh nền Hero",
+            type: "media_image",
+            defaultVi: "",
+            defaultEn: "",
+          },
+          {
             key: "videoUrl",
             label: "Video nền Hero (MP4/WebM từ R2)",
             type: "media_video",
@@ -269,7 +276,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
           },
           {
             key: "heroImageUrl",
-            label: "Ảnh nền / Ảnh đội ngũ Hero (R2)",
+            label: "Ảnh nền / Ảnh đội ngũ Hero",
             type: "media_image",
             defaultVi: "",
             defaultEn: "",
@@ -281,7 +288,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
         label: "A02 & A03 · Chúng tôi là ai & Câu chuyện",
         fields: [
           { key: "whoTitle", label: "Tiêu đề", type: "text", defaultVi: "Chúng tôi là ai?", defaultEn: "Multidisciplinary Creative Partner", group: "A02 · Chúng tôi là ai?" },
-          { key: "whoImageUrl", label: "Ảnh minh họa bên phải (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A02 · Chúng tôi là ai?" },
+          { key: "whoImageUrl", label: "Ảnh minh họa bên phải", type: "media_image", defaultVi: "", defaultEn: "", group: "A02 · Chúng tôi là ai?" },
           {
             key: "whoDesc",
             label: "Nội dung",
@@ -293,7 +300,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             group: "A02 · Chúng tôi là ai?",
           },
           { key: "meaningTitle", label: "Tiêu đề", type: "text", defaultVi: "Câu chuyện thương hiệu", defaultEn: "Our Brand Story", group: "A03 · Câu chuyện thương hiệu" },
-          { key: "meaningImageUrl", label: "Ảnh minh họa bên trái (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A03 · Câu chuyện thương hiệu" },
+          { key: "meaningImageUrl", label: "Ảnh minh họa bên trái", type: "media_image", defaultVi: "", defaultEn: "", group: "A03 · Câu chuyện thương hiệu" },
           {
             key: "meaningDesc",
             label: "Nội dung",
@@ -322,9 +329,9 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
           { key: "founder", label: "Họ tên & Chức danh", type: "text", defaultVi: "Nguyễn Quốc Kiệt – Founder & CEO", defaultEn: "Nguyễn Quốc Kiệt – Founder & CEO", group: "A08 · Founder & Đội ngũ" },
           { key: "titles", label: "Vai trò chuyên môn", type: "text", defaultVi: "Creative Designer | Creative Strategist | Event Organizer", defaultEn: "Creative Designer | Creative Strategist | Event Organizer", group: "A08 · Founder & Đội ngũ" },
           { key: "bio", label: "Mô tả", type: "textarea", defaultVi: "Định hướng chiến lược thương hiệu, phát triển hệ sinh thái sáng tạo và kết nối nguồn lực triển khai dự án.", defaultEn: "Guides brand strategy, creative ecosystem development and project resource coordination.", group: "A08 · Founder & Đội ngũ" },
-          { key: "founderImageUrl", label: "Ảnh chân dung Founder (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A08 · Founder & Đội ngũ" },
-          { key: "profileImageUrl", label: "Ảnh Mockup Hồ sơ năng lực (R2)", type: "media_image", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
-          { key: "profileFileUrl", label: "File Hồ sơ năng lực (PDF / DOCX - R2)", type: "media_file", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
+          { key: "founderImageUrl", label: "Ảnh chân dung Founder", type: "media_image", defaultVi: "", defaultEn: "", group: "A08 · Founder & Đội ngũ" },
+          { key: "profileImageUrl", label: "Ảnh Mockup Hồ sơ năng lực", type: "media_image", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
+          { key: "profileFileUrl", label: "File Hồ sơ năng lực (PDF / DOCX)", type: "media_file", defaultVi: "", defaultEn: "", group: "A09 · Hồ sơ năng lực" },
         ],
       },
     ],
@@ -371,7 +378,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "GIEO develops multidisciplinary creative solutions, from research and strategic planning to design, communications, implementation and value creation.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
         ],
       },
       {
@@ -438,7 +445,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "Discover creative stories, delivery journeys and the value developed through projects involving GIEO, its team, clients and partners.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
           { key: "selectedProjectIds", label: "Chọn dự án hiển thị (để trống = hiển thị tất cả)", type: "project_picker", defaultVi: "", defaultEn: "" },
         ],
       },
@@ -506,7 +513,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "A place to share perspectives on creativity, branding, media, events, culture and community, alongside updates from GIEO’s value-creation journey.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
           { key: "selectedInsightIds", label: "Chọn bài viết hiển thị (để trống = hiển thị tất cả)", type: "post_picker", defaultVi: "", defaultEn: "" },
         ],
       },
@@ -574,7 +581,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "Experts, researchers and strategic advisors accompanying GIEO & Partner across creative, cultural, heritage and community projects.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
         ],
       },
       {
@@ -626,7 +633,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "Everyone brings unique potential. GIEO aims to create an environment where ideas are heard, capabilities grow and creativity is nurtured.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
         ],
       },
       {
@@ -666,7 +673,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultEn:
               "Looking for a creative partner, brand solution, communication campaign or team to develop a project with? GIEO is ready to listen, connect and develop new ideas with you.",
           },
-          { key: "heroImageUrl", label: "Ảnh nền Hero (R2)", type: "media_image", defaultVi: "", defaultEn: "" },
+          { key: "heroImageUrl", label: "Ảnh nền Hero", type: "media_image", defaultVi: "", defaultEn: "" },
         ],
       },
       {

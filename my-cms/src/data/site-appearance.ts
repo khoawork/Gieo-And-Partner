@@ -32,7 +32,7 @@ export const navigationGroups = {
     items: [
       { href: "/privacy-policy", vi: "Chính sách bảo mật", en: "Privacy Policy" },
       { href: "/terms-of-use", vi: "Điều khoản sử dụng", en: "Terms of Use" },
-      { href: "/dashboard", vi: "CMS Admin", en: "CMS Admin" },
+      { href: "/admin", vi: "CMS Admin", en: "CMS Admin" },
     ],
   },
 };
@@ -64,10 +64,11 @@ export function orderNavigation(group: NavigationGroup, order: string[]) {
   const ordered: NavigationItem[] = [];
 
   for (const href of order) {
-    const item = remaining.get(href);
+    const path = group === "footerLinks" && href === "/dashboard" ? "/admin" : href;
+    const item = remaining.get(path);
     if (item) {
       ordered.push(item);
-      remaining.delete(href);
+      remaining.delete(path);
     }
   }
 

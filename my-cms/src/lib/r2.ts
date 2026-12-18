@@ -87,12 +87,13 @@ export async function deleteFromR2(key: string): Promise<void> {
   );
 }
 
-export async function getFromR2(key: string) {
+export async function getFromR2(key: string, range?: string) {
   const bucket = await getR2BucketName();
   return r2Client.send(
     new GetObjectCommand({
       Bucket: bucket,
       Key: key,
+      Range: range,
     })
   );
 }

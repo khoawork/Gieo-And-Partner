@@ -15,7 +15,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await postService.getPostBySlug(slug);
+  const project = await postService.getPublishedPostBySlug(slug);
   if (!project || project.type !== "PROJECT") {
     notFound();
   }

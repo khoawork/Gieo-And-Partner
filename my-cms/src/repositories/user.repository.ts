@@ -23,12 +23,24 @@ export const userRepository = {
   },
 
   async findByEmail(email: string): Promise<DbUserRow | null> {
+    if (process.env.DATABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+      const { prisma } = await import("@/lib/prisma");
+      const user = await prisma.user.findUnique({ where: { email } });
+      if (!user) return null;
+
+      const { role } = user;
+      if (role !== "ADMIN" && role !== "EDITOR" && role !== "AUTHOR") {
+        throw new Error("Invalid CMS user role");
+      }
+      return { ...user, role };
+    }
+
     const { data, error } = await supabase
       .from("gieo_users")
       .select("*")
       .eq("email", email)
       .maybeSingle();
-    if (error) return null;
+    if (error) throw new Error("Could not look up the CMS user", { cause: error });
     return (data as DbUserRow) ?? null;
   },
 

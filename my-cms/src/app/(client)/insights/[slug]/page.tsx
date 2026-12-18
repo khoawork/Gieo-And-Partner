@@ -15,7 +15,7 @@ export default async function InsightDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await postService.getPostBySlug(slug);
+  const post = await postService.getPublishedPostBySlug(slug);
   if (!post) notFound();
 
   const locale = await getServerLocale();

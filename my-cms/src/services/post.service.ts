@@ -1,61 +1,67 @@
 import { unstable_cache } from "next/cache";
+import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
 import { postRepository } from "@/repositories/post.repository";
 import { toPostModel, type PostModel } from "@/models/post.model";
 import type { CreatePostInput, UpdatePostInput } from "@/validators/post.validator";
 import type { PostStatus, PostType } from "@/types";
 
-const isDev = process.env.NODE_ENV === "development";
+type ListPostsParams = {
+  type?: PostType;
+  status?: PostStatus;
+  categorySlug?: string;
+  featured?: boolean;
+  search?: string;
+  page?: number;
+  limit?: number;
+  lite?: boolean;
+};
 
-async function runListPosts(paramsKey: string) {
-  const params = JSON.parse(paramsKey) as {
-    type?: PostType;
-    status?: PostStatus;
-    categorySlug?: string;
-    featured?: boolean;
-    search?: string;
-    page?: number;
-    limit?: number;
-    lite?: boolean;
-  };
-  const page = Math.max(1, params.page ?? 1);
-  const limit = Math.min(50, Math.max(1, params.limit ?? 12));
-  const [rows, total] = await postRepository.findMany({ ...params, page, limit });
+async function runListPosts(params: ListPostsParams & { page: number; limit: number }) {
+  const [rows, total] = await postRepository.findMany(params);
   return {
     items: rows.map(toPostModel),
     total,
-    page,
-    limit,
+    page: params.page,
+    limit: params.limit,
   };
 }
 
 const cachedListPosts = unstable_cache(runListPosts, ["posts-list"], {
   revalidate: 60,
-  tags: ["cms-data"],
+  tags: [CMS_CACHE_TAGS.posts],
 });
 
 async function runPostBySlug(slug: string): Promise<PostModel | null> {
-  const post = await postRepository.findBySlug(slug);
+  const post = await postRepository.findBySlug(slug, "PUBLISHED");
   return post ? toPostModel(post) : null;
 }
 
-const cachedPostBySlug = unstable_cache(runPostBySlug, ["post-by-slug"], {
+const cachedPostBySlug = unstable_cache(runPostBySlug, ["published-post-by-slug"], {
   revalidate: 60,
-  tags: ["cms-data"],
+  tags: [CMS_CACHE_TAGS.posts],
 });
 
 export const postService = {
-  async listPosts(params: {
-    type?: PostType;
-    status?: PostStatus;
-    categorySlug?: string;
-    featured?: boolean;
-    search?: string;
-    page?: number;
-    limit?: number;
-    lite?: boolean;
-  }): Promise<{ items: PostModel[]; total: number; page: number; limit: number }> {
-    const key = JSON.stringify(params);
-    return isDev ? runListPosts(key) : cachedListPosts(key);
+  async listPosts(params: ListPostsParams): Promise<{
+    items: PostModel[]; total: number; page: number; limit: number;
+  }> {
+    const { page = 1, limit = 12 } = params;
+    const filters = {
+      type: params.type,
+      status: params.status,
+      categorySlug: params.categorySlug || undefined,
+      featured: params.featured,
+      search: params.search || undefined,
+      page: Number.isFinite(page) ? Math.max(1, page) : 1,
+      limit: Number.isFinite(limit) ? Math.min(50, Math.max(1, limit)) : 12,
+      lite: params.lite || undefined,
+    };
+    const load = filters.status === "PUBLISHED" && !filters.search ? cachedListPosts : runListPosts;
+    try {
+      return await load(filters);
+    } catch {
+      return { items: [], total: 0, page: filters.page, limit: filters.limit };
+    }
   },
 
   async getPostById(id: string): Promise<PostModel | null> {
@@ -63,8 +69,12 @@ export const postService = {
     return post ? toPostModel(post) : null;
   },
 
-  async getPostBySlug(slug: string): Promise<PostModel | null> {
-    return isDev ? runPostBySlug(slug) : cachedPostBySlug(slug);
+  async getPublishedPostBySlug(slug: string): Promise<PostModel | null> {
+    try {
+      return await cachedPostBySlug(slug);
+    } catch {
+      return null;
+    }
   },
 
   async createPost(input: CreatePostInput, authorId?: string): Promise<PostModel> {

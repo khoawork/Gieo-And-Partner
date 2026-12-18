@@ -12,7 +12,7 @@ export const categoryRepository = {
 
     if (type) query = query.eq("type", type);
     const { data, error } = await query;
-    if (error) return [];
+    if (error) throw new Error(error.message);
     return (data ?? []) as DbCategoryRow[];
   },
 
