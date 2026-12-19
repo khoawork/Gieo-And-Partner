@@ -8,7 +8,7 @@ import { GieoLogo } from "@/components/ui/GieoLogo";
 
 export function LoginForm({ logoUrl }: { logoUrl: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@gieopartner.vn");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +49,7 @@ export function LoginForm({ logoUrl }: { logoUrl: string }) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="mt-8 space-y-4">
           {error && (
             <div className="rounded-lg bg-red-50 p-3 text-xs font-medium text-red-700">
               {error}
@@ -78,7 +78,6 @@ export function LoginForm({ logoUrl }: { logoUrl: string }) {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#1240FF] focus:outline-none"
             />
           </div>

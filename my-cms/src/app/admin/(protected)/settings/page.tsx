@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { mediaStorageInfo } from "@/lib/media-storage";
-import { getHeroVideoSetting } from "@/lib/page-content";
-import { HeroVideoSetting } from "@/components/admin/HeroVideoSetting";
 import {
   InboxManager,
   type ApplicationRow,
@@ -11,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const [inqRes, appRes, heroRes] = await Promise.all([
+  const [inqRes, appRes] = await Promise.all([
     supabase
       .from("gieo_inquiries")
       .select("*")
@@ -22,12 +21,10 @@ export default async function AdminSettingsPage() {
       .select("*")
       .order("createdAt", { ascending: false })
       .limit(30),
-    getHeroVideoSetting(),
   ]);
 
   const inquiries = (inqRes.data ?? []) as InquiryRow[];
   const applications = (appRes.data ?? []) as ApplicationRow[];
-  const heroVideoUrl = heroRes?.valueVi ?? "";
 
   return (
     <div className="mx-auto max-w-[82rem] space-y-6">
@@ -36,11 +33,16 @@ export default async function AdminSettingsPage() {
           Cài đặt Website &amp; Hộp thư
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Cấu hình video trang chủ, xem thông tin lưu trữ và xử lý yêu cầu từ khách hàng.
+          Xem thông tin lưu trữ và xử lý yêu cầu từ khách hàng.
         </p>
       </div>
 
-      <HeroVideoSetting initialUrl={heroVideoUrl} />
+      <Link
+        href="/admin/pages/home"
+        className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-[#1240FF] hover:bg-slate-50"
+      >
+        Chỉnh ảnh và video Hero trang chủ
+      </Link>
 
       <InboxManager
         initialInquiries={inquiries}

@@ -37,7 +37,7 @@ export function Header({
     pathname === "/careers" ||
     pathname === "/contact" ||
     pathname === "/start-a-project";
-  const isTransparent = hasDarkHero && !scrolled && !mobileOpen;
+  const lightHeaderText = hasDarkHero || scrolled;
 
   useEffect(() => {
     const onScroll = () => {
@@ -52,10 +52,10 @@ export function Header({
     <header
       className={`${
         hasDarkHero ? "fixed inset-x-0 top-0" : "sticky top-0"
-      } z-50 transition-all duration-300 ${
-        isTransparent
-          ? "border-b border-transparent bg-transparent text-white"
-          : "border-b border-slate-200/80 bg-white/95 text-[#050C19] shadow-xs backdrop-blur-md"
+      } z-50 border-b motion-safe:transition-colors ${
+        scrolled ? "border-white/20 bg-[#1f283a] shadow-xs" : "border-transparent bg-transparent"
+      } ${
+        lightHeaderText ? "text-white" : "text-gieo-black"
       }`}
     >
       <div
@@ -66,7 +66,7 @@ export function Header({
         <Link href="/" className="flex items-center gap-3">
           <GieoLogo
             src={logoUrl}
-            variant={isTransparent ? "light" : "dark"}
+            variant={lightHeaderText ? "light" : "dark"}
             className={isDetailPage ? "h-13" : "h-16"}
           />
         </Link>
@@ -82,14 +82,8 @@ export function Header({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
-                  isTransparent
-                    ? isActive
-                      ? "text-[#00C9EF]"
-                      : "text-white/90 hover:text-[#00C9EF]"
-                    : isActive
-                      ? "text-[#1240FF]"
-                      : "text-[#050C19] hover:text-[#1240FF]"
+                className={`text-sm font-medium underline-offset-4 hover:underline ${
+                  isActive ? "underline" : ""
                 }`}
               >
                 {locale === "vi" ? item.vi : item.en}
@@ -102,10 +96,10 @@ export function Header({
         <div className="hidden lg:flex">
           <Link
             href="/start-a-project"
-            className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all ${
-              isTransparent
-                ? "bg-white text-[#050C19] hover:bg-[#00C9EF]"
-                : "bg-[#1240FF] text-white hover:bg-[#071D42]"
+            className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors ${
+              lightHeaderText
+                ? "bg-white text-gieo-blue hover:bg-gieo-pastel"
+                : "bg-gieo-blue text-white hover:bg-gieo-navy"
             }`}
           >
             {locale === "vi" ? "Bắt đầu dự án" : "Start a Project"}
@@ -118,11 +112,7 @@ export function Header({
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle Menu"
-            className={`rounded-lg p-2 ${
-              isTransparent
-                ? "text-white hover:bg-white/10"
-                : "text-[#050C19] hover:bg-slate-100"
-            }`}
+            className="rounded-lg p-2 hover:bg-slate-500/15"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -131,14 +121,18 @@ export function Header({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pb-6 pt-4 text-[#050C19] lg:hidden">
+        <div
+          className={`border-t px-4 pb-6 pt-4 lg:hidden ${
+            scrolled ? "border-white/20" : "border-slate-200 bg-white text-gieo-black shadow-xs"
+          }`}
+        >
           <div className="flex flex-col space-y-2">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-base font-medium text-[#050C19] hover:bg-[#D5E9FC]/40"
+                className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-slate-500/15"
               >
                 {locale === "vi" ? item.vi : item.en}
               </Link>
@@ -146,7 +140,11 @@ export function Header({
             <Link
               href="/start-a-project"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 rounded-full bg-[#1240FF] px-5 py-3 text-center text-sm font-semibold text-white"
+              className={`mt-2 rounded-full px-5 py-3 text-center text-sm font-semibold transition-colors ${
+                scrolled
+                  ? "bg-white text-gieo-blue hover:bg-gieo-pastel"
+                  : "bg-gieo-blue text-white hover:bg-gieo-navy"
+              }`}
             >
               {locale === "vi" ? "Bắt đầu dự án" : "Start a Project"}
             </Link>

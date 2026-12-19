@@ -15,6 +15,9 @@ import {
 import type { EditablePageConfig } from "@/data/page-sections";
 import type { SectionOverrides } from "@/lib/page-content";
 
+const heroImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+const heroVideoTypes = ["video/mp4", "video/webm", "video/ogg"];
+
 export interface ProjectOption {
   id: string;
   titleVi: string;
@@ -38,6 +41,7 @@ export function PageSectionEditor({
   );
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [langTab, setLangTab] = useState<"vi" | "en">("vi");
 
@@ -60,6 +64,7 @@ export function PageSectionEditor({
 
   const activeSection =
     page.sections.find((s) => s.id === selectedSectionId) ?? page.sections[0];
+  const isHomeHero = page.slug === "home" && activeSection?.id === "H01";
 
   function updateField(fieldKey: string, lang: "vi" | "en", val: string) {
     setValues((prev) => ({
@@ -75,57 +80,49 @@ export function PageSectionEditor({
   }
 
   async function handleSave() {
-    if (!activeSection) return;
+    if (!activeSection || saving || uploadingKey) return;
     setSaving(true);
     setSaved(false);
+    setError("");
     try {
       const sectionData = values[activeSection.id] ?? {};
-      await Promise.all(
-        activeSection.fields.map((field) => {
-          const val = sectionData[field.key] ?? {
-            vi: field.defaultVi,
-            en: field.defaultEn,
-          };
-          return fetch("/api/settings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              key: `page_${page.slug}_${activeSection.id}_${field.key}`,
-              valueVi: val.vi,
-              valueEn: val.en,
-            }),
-          });
-        })
-      );
+      const settings = activeSection.fields.map((field) => ({
+        key: `page_${page.slug}_${activeSection.id}_${field.key}`,
+        valueVi: sectionData[field.key]?.vi ?? field.defaultVi,
+        valueEn: sectionData[field.key]?.en ?? field.defaultEn,
+      }));
 
-      // Sync H01 videoUrl to hero_video_url for backward compatibility
-      if (page.slug === "home" && activeSection.id === "H01" && sectionData.videoUrl) {
-        await fetch("/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            key: "hero_video_url",
-            valueVi: sectionData.videoUrl.vi,
-            valueEn: sectionData.videoUrl.en || sectionData.videoUrl.vi,
-          }),
+      if (isHomeHero && sectionData.videoUrl) {
+        settings.push({
+          key: "hero_video_url",
+          valueVi: sectionData.videoUrl.vi,
+          valueEn: sectionData.videoUrl.en || sectionData.videoUrl.vi,
         });
       }
 
+      const response = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Lưu thay đổi thất bại.");
+      }
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleMediaUpload(
+  async function uploadMedia(
     fieldKey: string,
     mediaType: "video" | "image" | "file",
-    e: React.ChangeEvent<HTMLInputElement>
+    file: File
   ) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingKey(fieldKey);
     const formData = new FormData();
     formData.append("file", file);
     formData.append(
@@ -137,24 +134,71 @@ export function PageSectionEditor({
         : "page-media"
     );
 
+    const res = await fetch("/api/media", { method: "POST", body: formData });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Tải tệp thất bại.");
+    }
+    const uploadedUrl = data.data.url as string;
+    setValues((prev) => ({
+      ...prev,
+      [activeSection.id]: {
+        ...prev[activeSection.id],
+        [fieldKey]: { vi: uploadedUrl, en: uploadedUrl },
+      },
+    }));
+  }
+
+  async function handleMediaUpload(
+    fieldKey: string,
+    mediaType: "video" | "image" | "file",
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = "";
+    if (!file || uploadingKey || saving) return;
+    setUploadingKey(fieldKey);
+    setError("");
     try {
-      const res = await fetch("/api/media", { method: "POST", body: formData });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        const uploadedUrl = data.data.url as string;
-        setValues((prev) => ({
-          ...prev,
-          [activeSection.id]: {
-            ...prev[activeSection.id],
-            [fieldKey]: { vi: uploadedUrl, en: uploadedUrl },
-          },
-        }));
-      } else {
-        alert(data?.error || "Upload thất bại");
+      await uploadMedia(fieldKey, mediaType, file);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setUploadingKey(null);
+    }
+  }
+
+  async function handleHeroUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.currentTarget.files ?? []);
+    e.currentTarget.value = "";
+    if (!files.length || uploadingKey || saving) return;
+
+    const images = files.filter((file) => heroImageTypes.includes(file.type));
+    const videos = files.filter((file) => heroVideoTypes.includes(file.type));
+    if (images.length > 1 || videos.length > 1 || images.length + videos.length !== files.length) {
+      setError("Chọn tối đa một ảnh (JPG, PNG, WebP, GIF, SVG) và một video (MP4, WebM, Ogg).");
+      return;
+    }
+
+    setUploadingKey("hero");
+    setError("");
+    const [image] = images;
+    const [video] = videos;
+    try {
+      const results = await Promise.allSettled([
+        image && uploadMedia("heroImageUrl", "image", image),
+        video && uploadMedia("videoUrl", "video", video),
+      ]);
+      const failures = results.flatMap((result, index) =>
+        result.status === "rejected"
+          ? [`${index === 0 ? "Ảnh" : "Video"}: ${(result.reason as Error).message}`]
+          : []
+      );
+      if (failures.length) {
+        setError(failures.join(" · "));
       }
     } finally {
       setUploadingKey(null);
-      e.target.value = "";
     }
   }
 
@@ -188,6 +232,7 @@ export function PageSectionEditor({
           <span className="text-xs font-medium text-slate-500">Vị trí trên trang</span>
           <select
             value={selectedSectionId}
+            disabled={saving || uploadingKey !== null}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-[#050C19] focus:border-[#1240FF] focus:outline-none"
           >
@@ -223,7 +268,7 @@ export function PageSectionEditor({
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || uploadingKey !== null}
             onClick={handleSave}
             className="inline-flex items-center gap-2 rounded-xl bg-[#071D42] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1240FF] disabled:opacity-60"
           >
@@ -238,6 +283,12 @@ export function PageSectionEditor({
           </button>
         </div>
       </div>
+
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {/* Section Editor */}
       <div>
@@ -289,43 +340,48 @@ export function PageSectionEditor({
                         <div className="flex flex-col gap-2 sm:flex-row">
                           <input
                             type="text"
+                            aria-label={`${field.label} (${langTab.toUpperCase()})`}
                             value={currentVal}
+                            disabled={isHomeHero && (saving || uploadingKey !== null)}
                             onChange={(e) =>
                               updateField(field.key, langTab, e.target.value)
                             }
-                            placeholder="https://... (hoặc upload lên R2)"
-                            className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-[#1240FF] focus:outline-none"
+                            placeholder="Dán URL tệp"
+                            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-[#1240FF] focus:outline-none"
                           />
-                          <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#1240FF] bg-[#D5E9FC]/40 px-3.5 py-2 text-xs font-semibold text-[#1240FF] hover:bg-[#D5E9FC]">
-                            {uploadingKey === field.key ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <UploadCloud className="h-4 w-4" />
-                            )}
-                            <span>T?i t?p</span>
-                            <input
-                              type="file"
-                              accept={
-                                field.type === "media_video"
-                                  ? "video/mp4,video/webm,video/ogg"
-                                  : field.type === "media_file"
-                                  ? ".pdf,.doc,.docx,.ppt,.pptx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                                  : "image/*"
-                              }
-                              onChange={(e) =>
-                                handleMediaUpload(
-                                  field.key,
+                          {!isHomeHero && (
+                            <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#1240FF] bg-[#D5E9FC]/40 px-3.5 py-2 text-xs font-semibold text-[#1240FF] hover:bg-[#D5E9FC]">
+                              {uploadingKey === field.key ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <UploadCloud className="h-4 w-4" />
+                              )}
+                              <span>Tải tệp</span>
+                              <input
+                                type="file"
+                                disabled={saving || uploadingKey !== null}
+                                accept={
                                   field.type === "media_video"
-                                    ? "video"
+                                    ? "video/mp4,video/webm,video/ogg"
                                     : field.type === "media_file"
-                                    ? "file"
-                                    : "image",
-                                  e
-                                )
-                              }
-                              className="hidden"
-                            />
-                          </label>
+                                    ? ".pdf,.doc,.docx,.ppt,.pptx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                                    : "image/*"
+                                }
+                                onChange={(e) =>
+                                  handleMediaUpload(
+                                    field.key,
+                                    field.type === "media_video"
+                                      ? "video"
+                                      : field.type === "media_file"
+                                      ? "file"
+                                      : "image",
+                                    e
+                                  )
+                                }
+                                className="hidden"
+                              />
+                            </label>
+                          )}
                         </div>
 
                         {currentVal && field.type === "media_video" && (
@@ -1199,6 +1255,29 @@ export function PageSectionEditor({
                       <div className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#1240FF]">
                         {block.group}
                       </div>
+                      {isHomeHero && block.fields.some((field) => field.key === "heroImageUrl") && (
+                        <div className="mb-4 space-y-2">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1240FF] bg-[#D5E9FC]/40 px-3.5 py-2 text-xs font-semibold text-[#1240FF] hover:bg-[#D5E9FC] focus-within:outline-2 focus-within:outline-offset-2 has-[:disabled]:cursor-wait has-[:disabled]:opacity-60">
+                            {uploadingKey === "hero" ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <UploadCloud className="h-4 w-4" />
+                            )}
+                            {uploadingKey === "hero" ? "Đang tải tệp…" : "Tải ảnh hoặc video"}
+                            <input
+                              type="file"
+                              accept={[...heroImageTypes, ...heroVideoTypes].join(",")}
+                              multiple
+                              disabled={saving || uploadingKey !== null}
+                              onChange={handleHeroUpload}
+                              className="sr-only"
+                            />
+                          </label>
+                          <p className="text-xs text-slate-600">
+                            Có thể chọn một ảnh và một video cùng lúc. Trang chủ phát video và dùng ảnh làm ảnh chờ.
+                          </p>
+                        </div>
+                      )}
                       <div className="grid gap-3 sm:grid-cols-2">
                         {block.fields.map((f) => renderFieldInput(f))}
                       </div>

@@ -2,6 +2,8 @@ import { supabase } from "@/lib/supabase";
 
 const useDirectDatabase = Boolean(process.env.DATABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
 
+type SiteSettingValues = { key: string; valueVi: string; valueEn: string };
+
 export const siteSettingsRepository = {
   async list(filter: { key?: string; prefix?: string } = {}) {
     if (useDirectDatabase) {
@@ -20,20 +22,22 @@ export const siteSettingsRepository = {
     return data ?? [];
   },
 
-  async upsert(values: { key: string; valueVi: string; valueEn: string }) {
+  async upsertMany(settings: SiteSettingValues[]) {
     if (useDirectDatabase) {
       const { prisma } = await import("@/lib/prisma");
-      return prisma.siteSetting.upsert({
-        where: { key: values.key },
-        create: values,
-        update: { valueVi: values.valueVi, valueEn: values.valueEn },
-      });
+      return prisma.$transaction(
+        settings.map((values) => prisma.siteSetting.upsert({
+          where: { key: values.key },
+          create: values,
+          update: { valueVi: values.valueVi, valueEn: values.valueEn },
+        }))
+      );
     }
 
+    const updatedAt = new Date().toISOString();
     const { data, error } = await supabase.from("gieo_site_settings")
-      .upsert({ ...values, updatedAt: new Date().toISOString() }, { onConflict: "key" })
-      .select("*")
-      .single();
+      .upsert(settings.map((values) => ({ ...values, updatedAt })), { onConflict: "key" })
+      .select("*");
     if (error) throw new Error(error.message);
     return data;
   },

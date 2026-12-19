@@ -40,7 +40,7 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
     sections: [
       {
         id: "H01",
-        label: "H01 · Đầu trang (Hero & Video)",
+        label: "H01 · Đầu trang (Hero)",
         fields: [
           {
             key: "title",
@@ -62,13 +62,15 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             key: "heroImageUrl",
             label: "Ảnh nền Hero",
             type: "media_image",
+            group: "Ảnh và video Hero",
             defaultVi: "",
             defaultEn: "",
           },
           {
             key: "videoUrl",
-            label: "Video nền Hero (MP4/WebM từ R2)",
+            label: "Video nền Hero",
             type: "media_video",
+            group: "Ảnh và video Hero",
             defaultVi: "",
             defaultEn: "",
           },
