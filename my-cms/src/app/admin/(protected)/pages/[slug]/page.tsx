@@ -18,7 +18,7 @@ export default async function AdminPageEditorRoute({
   const needProjects = slug === "home" || slug === "projects";
   const needPosts = slug === "home" || slug === "insights";
 
-  const [overrides, projectsRes, postsRes, legacyHeroVideo, services] = await Promise.all([
+  const [overrides, projectsRes, postsRes, legacyHeroVideo, services, home] = await Promise.all([
     getPageSectionOverrides(slug),
     needProjects
       ? postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50, lite: true })
@@ -33,6 +33,7 @@ export default async function AdminPageEditorRoute({
           getServicesList("en", { includeHidden: true }),
         ])
       : null,
+    slug === "services" ? getPageSectionOverrides("home") : null,
   ]);
 
   const page = services
@@ -63,6 +64,7 @@ export default async function AdminPageEditorRoute({
     <PageSectionEditor
       page={page}
       initialOverrides={initialOverrides}
+      homeServices={home?.H03}
       availableProjects={projectsRes.items.map((p) => ({
         id: p.id,
         titleVi: p.titleVi,

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ExternalLink,
@@ -13,7 +14,9 @@ import {
   Trash2,
 } from "lucide-react";
 import type { EditablePageConfig } from "@/data/page-sections";
-import type { SectionOverrides } from "@/lib/page-content";
+import { homeServiceKey } from "@/data/gieo-content";
+import type { DynamicServiceItem, SectionOverrides } from "@/lib/page-content";
+import { imageAccept, uploadImage } from "@/lib/upload-image";
 
 const heroImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
 const heroVideoTypes = ["video/mp4", "video/webm", "video/ogg"];
@@ -28,11 +31,13 @@ export interface ProjectOption {
 export function PageSectionEditor({
   page,
   initialOverrides,
+  homeServices,
   availableProjects = [],
   availablePosts = [],
 }: {
   page: EditablePageConfig;
   initialOverrides: Record<string, SectionOverrides>;
+  homeServices?: SectionOverrides;
   availableProjects?: ProjectOption[];
   availablePosts?: ProjectOption[];
 }) {
@@ -835,25 +840,9 @@ export function PageSectionEditor({
                         })()}
                       </div>
                     ) : field.type === "services_list" ? (
-                      <div className="mt-2 space-y-4">
+                      <fieldset disabled={saving || uploadingKey !== null} className="mt-2 min-w-0 space-y-4">
                         {(() => {
-                          interface ServiceCap {
-                            name: string;
-                            description: string;
-                          }
-                          interface EditableService {
-                            slug: string;
-                            code: string;
-                            name: string;
-                            tagline: string;
-                            heroTitle: string;
-                            description: string;
-                            iconName: string;
-                            isVisible: boolean;
-                            capabilities: ServiceCap[];
-                          }
-
-                          let list: EditableService[] = [];
+                          let list: DynamicServiceItem[] = [];
                           try {
                             const parsed = JSON.parse(currentVal || "[]");
                             if (Array.isArray(parsed)) list = parsed;
@@ -861,14 +850,20 @@ export function PageSectionEditor({
                             list = [];
                           }
 
-                          const commitList = (nextList: EditableService[]) => {
+                          const commitList = (nextList: DynamicServiceItem[]) => {
                             updateField(field.key, langTab, JSON.stringify(nextList));
                           };
+
+                          const setImage = (index: number, imageUrl: string) =>
+                            commitList(list.map((item, i) => i === index ? { ...item, imageUrl } : item));
 
                           return (
                             <>
                               <div className="space-y-4">
-                                {list.map((svc, idx) => (
+                                {list.map((svc, idx) => {
+                                  const imageKey = `${homeServiceKey(svc.slug)}ImageUrl`;
+                                  const preview = svc.imageUrl?.trim() || homeServices?.[imageKey]?.[langTab];
+                                  return (
                                   <div
                                     key={`${svc.slug}-${idx}`}
                                     className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
@@ -1025,6 +1020,51 @@ export function PageSectionEditor({
                                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-[#1240FF] focus:outline-none"
                                     />
 
+                                    <div className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[10rem_1fr]">
+                                      <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-200">
+                                        {preview && <Image src={preview} alt={svc.name} fill unoptimized className="object-cover" />}
+                                      </div>
+                                      <div className="min-w-0 space-y-2">
+                                        <label className="block text-xs font-semibold text-[#071D42]">
+                                          Ảnh thẻ và đầu trang chi tiết (16:9 · {langTab.toUpperCase()})
+                                          <input
+                                            className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-normal"
+                                            value={svc.imageUrl ?? ""}
+                                            placeholder="Để trống để dùng ảnh từ Trang chủ · H03"
+                                            onChange={(event) => setImage(idx, event.target.value)}
+                                          />
+                                        </label>
+                                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-gieo-blue">
+                                          <UploadCloud className="size-4" />
+                                          {uploadingKey === imageKey ? "Đang tải…" : "Tải ảnh lên"}
+                                          <input
+                                            type="file"
+                                            className="sr-only"
+                                            accept={imageAccept}
+                                            onChange={async (event) => {
+                                              const file = event.currentTarget.files?.[0];
+                                              event.currentTarget.value = "";
+                                              if (!file) return;
+                                              setUploadingKey(imageKey);
+                                              setError("");
+                                              try {
+                                                setImage(idx, (await uploadImage(file, "page-media")).url);
+                                              } catch (err) {
+                                                setError((err as Error).message);
+                                              } finally {
+                                                setUploadingKey(null);
+                                              }
+                                            }}
+                                          />
+                                        </label>
+                                        {svc.imageUrl && (
+                                          <button type="button" className="ml-4 text-xs text-slate-600 hover:underline" onClick={() => setImage(idx, "")}>
+                                            Dùng ảnh trang chủ
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+
                                     {/* Capabilities sub-list */}
                                     <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-2">
                                       <div className="flex items-center justify-between">
@@ -1132,7 +1172,8 @@ export function PageSectionEditor({
                                       ))}
                                     </div>
                                   </div>
-                                ))}
+                                  );
+                                })}
                               </div>
 
                               <button
@@ -1161,7 +1202,7 @@ export function PageSectionEditor({
                             </>
                           );
                         })()}
-                      </div>
+                      </fieldset>
                     ) : field.type === "project_picker" || field.type === "post_picker" ? (
                       <div className="mt-2 space-y-2">
                         {(() => {

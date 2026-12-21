@@ -4,6 +4,13 @@ import type { CategoryType } from "@/types";
 
 export const categoryRepository = {
   async findAll(type?: CategoryType): Promise<DbCategoryRow[]> {
+    if (process.env.DATABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+      const { prisma } = await import("@/lib/prisma");
+      return await prisma.category.findMany({
+        where: { type },
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+      }) as DbCategoryRow[];
+    }
     let query = supabase
       .from("gieo_categories")
       .select("*")

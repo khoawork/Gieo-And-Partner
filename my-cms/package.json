@@ -8,6 +8,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
+    "seed:content": "node --env-file-if-exists=.env --import tsx prisma/seed.ts --content-only",
     "lint": "eslint"
   },
   "dependencies": {

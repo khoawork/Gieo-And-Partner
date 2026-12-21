@@ -1,8 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides, getServicesList } from "@/lib/page-content";
-import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { ServiceCover } from "@/components/ui/ServiceCover";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +30,15 @@ export default async function ServicesPage() {
       >
         {heroImg && (
           <>
-            <img
+            <Image
               src={heroImg}
-              alt="GIEO Services"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              alt=""
+              fill
+              sizes="100vw"
+              loading="eager"
+              className="pointer-events-none object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#050C19]/90 via-[#050C19]/65 to-[#050C19]/35" />
           </>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
@@ -57,20 +61,14 @@ export default async function ServicesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {services.map((svc) => (
-              <div
+              <Link
                 key={svc.slug}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 p-8 transition-all hover:border-[#1240FF]/40 hover:shadow-xl"
+                href={`/services/${svc.slug}`}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 transition-all hover:border-[#1240FF]/40 hover:shadow-xl"
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#071D42] text-[#00C9EF]">
-                      <ServiceIcon name={svc.iconName} className="h-6 w-6" />
-                    </div>
-                    <span className="font-display text-sm font-bold text-slate-400">
-                      {svc.code}
-                    </span>
-                  </div>
-                  <h2 className="mt-6 font-display text-2xl font-bold text-[#050C19]">
+                <ServiceCover imageUrl={svc.imageUrl} code={svc.code} />
+                <div className="flex-1 p-6">
+                  <h2 className="font-display text-2xl font-bold text-[#050C19]">
                     {svc.name}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">
@@ -94,14 +92,11 @@ export default async function ServicesPage() {
                     </div>
                   )}
                 </div>
-                <Link
-                  href={`/services/${svc.slug}`}
-                  className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#1240FF] hover:text-[#071D42]"
-                >
+                <span className="inline-flex items-center gap-2 px-6 pb-6 text-sm font-semibold text-[#1240FF] group-hover:text-[#071D42]">
                   {isVi ? "Khám phá dịch vụ" : "Explore services"}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
+                </span>
+              </Link>
             ))}
           </div>
         </div>

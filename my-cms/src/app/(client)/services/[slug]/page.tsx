@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
@@ -23,8 +24,14 @@ export default async function ServiceDetailPage({
   return (
     <div>
       {/* Hero */}
-      <section className="gieo-hero-bg flex min-h-[60vh] items-center text-white">
-        <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
+      <section className="gieo-hero-bg relative flex min-h-[60vh] items-center overflow-hidden text-white">
+        {service.imageUrl && (
+          <>
+            <Image src={service.imageUrl} alt="" fill sizes="100vw" loading="eager" className="object-cover" />
+            <div className="absolute inset-0 bg-linear-to-r from-[#050C19]/95 via-[#050C19]/75 to-[#050C19]/40" />
+          </>
+        )}
+        <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
           <div className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
             <ServiceIcon name={service.iconName} className="h-4 w-4" />
             <span>

@@ -17,9 +17,10 @@ export const postController = {
     const page = Number(searchParams.get("page") ?? "1");
     const limit = Number(searchParams.get("limit") ?? "12");
 
+    const auth = status === "PUBLISHED" ? null : await requireAuth(req);
     const result = await postService.listPosts({
       type: type || undefined,
-      status: status || undefined,
+      status: auth && "response" in auth ? "PUBLISHED" : status || undefined,
       categorySlug: category,
       featured: featuredParam === "true" ? true : undefined,
       search,
@@ -39,9 +40,9 @@ export const postController = {
     });
   },
 
-  async getById(id: string) {
+  async getById(req: NextRequest, id: string) {
     const post = await postService.getPostById(id);
-    if (!post) {
+    if (!post || (post.status !== "PUBLISHED" && "response" in await requireAuth(req))) {
       return NextResponse.json(
         { success: false, error: "Post not found" },
         { status: 404 }

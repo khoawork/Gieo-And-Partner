@@ -3,18 +3,20 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Lock } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { GieoLogo } from "@/components/ui/GieoLogo";
 
 export function LoginForm({ logoUrl }: { logoUrl: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setShowPassword(false);
     setLoading(true);
     setError("");
     try {
@@ -37,55 +39,74 @@ export function LoginForm({ logoUrl }: { logoUrl: string }) {
   }
 
   return (
-    <div className="gieo-hero-bg flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl sm:p-10">
+    <div className="gieo-hero-bg flex min-h-dvh items-center justify-center px-4 py-6">
+      <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#1f283a] p-6 text-white shadow-2xl [color-scheme:dark] sm:p-10">
         <div className="flex flex-col items-center text-center">
-          <GieoLogo src={logoUrl} variant="dark" className="h-9" />
-          <h1 className="mt-5 font-display text-2xl font-bold text-[#050C19]">
+          <GieoLogo
+            src={logoUrl}
+            variant="light"
+            className={logoUrl ? "-mt-4 h-24 [&_img]:object-center" : "mb-5 h-10"}
+          />
+          <h1 className="font-display text-2xl font-bold">
             GIEO CMS Admin
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-300">
             Sign in to manage content &amp; media
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off" className="mt-8 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           {error && (
-            <div className="rounded-lg bg-red-50 p-3 text-xs font-medium text-red-700">
+            <div role="alert" className="rounded-lg bg-red-400/10 p-3 text-xs font-medium text-red-200">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="email" className="block text-xs font-semibold text-slate-100">
               Email
             </label>
             <input
+              id="email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#1240FF] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/20 bg-[#111a2c] px-3.5 py-3 text-sm focus:border-gieo-cyan focus:ring-2 focus:ring-gieo-cyan/20 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="password" className="block text-xs font-semibold text-slate-100">
               Password
             </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#1240FF] focus:outline-none"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-white/20 bg-[#111a2c] py-3 pl-3.5 pr-12 text-sm focus:border-gieo-cyan focus:ring-2 focus:ring-gieo-cyan/20 focus:outline-none [&::-ms-reveal]:hidden"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-controls="password"
+                onClick={() => setShowPassword((shown) => !shown)}
+                className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-xl text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-gieo-cyan"
+              >
+                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1240FF] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#071D42] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1240FF] py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-600 disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
             Sign In
@@ -93,7 +114,7 @@ export function LoginForm({ logoUrl }: { logoUrl: string }) {
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/" className="text-xs font-medium text-slate-500 hover:text-[#1240FF]">
+          <Link href="/" className="text-xs font-medium text-slate-300 hover:text-white">
             ← Back to Website
           </Link>
         </div>

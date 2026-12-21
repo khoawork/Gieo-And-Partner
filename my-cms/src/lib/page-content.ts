@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { CMS_CACHE_TAGS } from "@/lib/cms-cache";
 import { siteSettingsRepository } from "@/repositories/site-settings.repository";
-import { SERVICES_DATA } from "@/data/gieo-content";
+import { homeServiceKey, SERVICES_DATA } from "@/data/gieo-content";
 import { pageImages } from "@/data/page-images";
 import type { Locale } from "@/types";
 
@@ -14,6 +14,7 @@ export interface DynamicServiceItem {
   heroTitle: string;
   description: string;
   iconName: string;
+  imageUrl?: string;
   isVisible: boolean;
   capabilities: { name: string; description: string }[];
 }
@@ -23,7 +24,10 @@ export async function getServicesList(
   options?: { includeHidden?: boolean }
 ): Promise<DynamicServiceItem[]> {
   const isVi = locale === "vi";
-  const ov = await getPageSectionOverrides("services");
+  const [ov, home] = await Promise.all([
+    getPageSectionOverrides("services"),
+    getPageSectionOverrides("home"),
+  ]);
   const raw = isVi
     ? ov.S01?.items?.vi
     : ov.S01?.items?.en || ov.S01?.items?.vi;
@@ -54,9 +58,12 @@ export async function getServicesList(
     }
   }
 
-  return options?.includeHidden
-    ? list
-    : list.filter((s) => s.isVisible !== false);
+  return list
+    .filter((s) => options?.includeHidden || s.isVisible !== false)
+    .map((s) => ({
+      ...s,
+      imageUrl: s.imageUrl?.trim() || home.H03?.[`${homeServiceKey(s.slug)}ImageUrl`]?.[locale],
+    }));
 }
 
 export type SectionOverrides = Record<string, { vi: string; en: string }>;

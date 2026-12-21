@@ -189,15 +189,15 @@ export function AdminSidebar({ user, logoUrl }: { user: AuthPayload; logoUrl: st
         collapsed ? "w-20" : "w-64"
       }`}
     >
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
+      <div className={`-mr-px flex h-16 shrink-0 items-center justify-between border-b border-white/20 bg-[#1f283a] text-white ${collapsed ? "px-2" : "px-4"}`}>
         <Link href="/admin" className="flex items-center gap-2.5 overflow-hidden">
           <GieoLogo
             src={logoUrl}
-            variant="dark"
-            className={`h-6 shrink-0 ${collapsed ? "max-w-6" : "max-w-28"}`}
+            variant="light"
+            className={`shrink-0 ${collapsed ? "h-6 max-w-8" : "h-10 max-w-28"}`}
           />
           {!collapsed && (
-            <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-100">
               CMS
             </span>
           )}
@@ -206,7 +206,7 @@ export function AdminSidebar({ user, logoUrl }: { user: AuthPayload; logoUrl: st
           type="button"
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#071D42]"
+          className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white"
         >
           {collapsed ? (
             <ChevronRight className="h-4 w-4" />
@@ -238,7 +238,7 @@ export function AdminMobileNav({ user, logoUrl }: { user: AuthPayload; logoUrl: 
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Mở menu quản trị"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white hover:bg-white/10 lg:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -250,10 +250,10 @@ export function AdminMobileNav({ user, logoUrl }: { user: AuthPayload; logoUrl: 
             onClick={() => setOpen(false)}
           />
           <div className="relative z-10 flex w-72 max-w-[calc(100%-2rem)] flex-col border-r border-slate-200 bg-white shadow-xl">
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/20 bg-[#1f283a] px-4 text-white">
               <div className="flex items-center gap-2">
-                <GieoLogo src={logoUrl} variant="dark" className="h-6 max-w-28" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#071D42]">
+                <GieoLogo src={logoUrl} variant="light" className="h-10 max-w-28" />
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-100">
                   CMS
                 </span>
               </div>
@@ -261,7 +261,7 @@ export function AdminMobileNav({ user, logoUrl }: { user: AuthPayload; logoUrl: 
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng menu"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>

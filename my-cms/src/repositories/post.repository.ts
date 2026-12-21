@@ -1,6 +1,14 @@
 import { supabase } from "@/lib/supabase";
+import type { Prisma } from "@prisma/client";
 import type { PostWithRelations } from "@/models/post.model";
 import type { PostStatus, PostType } from "@/types";
+
+const useDirectDatabase = Boolean(process.env.DATABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+const relations = {
+  category: { select: { slug: true, nameVi: true, nameEn: true } },
+  featuredImage: { select: { url: true } },
+  author: { select: { id: true, name: true, email: true } },
+} as const;
 
 const POST_SELECT = `
   *,
@@ -33,6 +41,33 @@ export const postRepository = {
     const limit = Math.min(50, Math.max(1, params.limit ?? 12));
     const from = (page - 1) * limit;
     const to = from + limit - 1;
+
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      const where: Prisma.PostWhereInput = {
+        type: params.type,
+        status: params.status,
+        isFeatured: params.featured,
+        category: params.categorySlug ? { slug: params.categorySlug } : undefined,
+      };
+      if (params.search) {
+        const text = { contains: params.search, mode: "insensitive" } as const;
+        where.OR = [{ titleVi: text }, { titleEn: text }, { excerptVi: text }, { excerptEn: text }];
+      }
+      const [rows, count] = await prisma.$transaction([
+        prisma.post.findMany({
+          where, include: relations, skip: from, take: limit,
+          omit: params.lite ? { contentVi: true, contentEn: true } : undefined,
+          orderBy: [
+            { isFeatured: "desc" },
+            { publishedAt: { sort: "desc", nulls: "last" } },
+            { createdAt: "desc" },
+          ],
+        }),
+        prisma.post.count({ where }),
+      ]);
+      return [rows as PostWithRelations[], count];
+    }
 
     let categoryId: string | undefined;
     if (params.categorySlug) {
@@ -72,6 +107,10 @@ export const postRepository = {
   },
 
   async findById(id: string): Promise<PostWithRelations | null> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      return await prisma.post.findUnique({ where: { id }, include: relations }) as PostWithRelations | null;
+    }
     const { data, error } = await supabase
       .from("gieo_posts")
       .select(POST_SELECT)
@@ -82,6 +121,10 @@ export const postRepository = {
   },
 
   async findBySlug(slug: string, status?: PostStatus): Promise<PostWithRelations | null> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      return await prisma.post.findUnique({ where: { slug, status }, include: relations }) as PostWithRelations | null;
+    }
     let query = supabase
       .from("gieo_posts")
       .select(POST_SELECT)
@@ -92,7 +135,11 @@ export const postRepository = {
     return (data as unknown as PostWithRelations) ?? null;
   },
 
-  async create(input: Record<string, unknown>): Promise<PostWithRelations> {
+  async create(input: Prisma.PostUncheckedCreateInput): Promise<PostWithRelations> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      return await prisma.post.create({ data: input, include: relations }) as PostWithRelations;
+    }
     const { data, error } = await supabase
       .from("gieo_posts")
       .insert(input)
@@ -103,6 +150,10 @@ export const postRepository = {
   },
 
   async update(id: string, input: Record<string, unknown>): Promise<PostWithRelations> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      return await prisma.post.update({ where: { id }, data: input, include: relations }) as PostWithRelations;
+    }
     const { data, error } = await supabase
       .from("gieo_posts")
       .update({ ...input, updatedAt: new Date().toISOString() })
@@ -114,11 +165,20 @@ export const postRepository = {
   },
 
   async delete(id: string): Promise<void> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      await prisma.post.delete({ where: { id } });
+      return;
+    }
     const { error } = await supabase.from("gieo_posts").delete().eq("id", id);
     if (error) throw new Error(error.message);
   },
 
   async countByType(type?: PostType): Promise<number> {
+    if (useDirectDatabase) {
+      const { prisma } = await import("@/lib/prisma");
+      return prisma.post.count({ where: { type } });
+    }
     let query = supabase
       .from("gieo_posts")
       .select("*", { count: "exact", head: true });

@@ -1,5 +1,7 @@
-import { PrismaClient, type Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { prisma } from "../src/lib/prisma";
+import { seedContent } from "./seed-content";
 
 async function seedData(prisma: Prisma.TransactionClient, adminHash: string) {
   const admin = await prisma.user.upsert({
@@ -272,21 +274,17 @@ async function seedData(prisma: Prisma.TransactionClient, adminHash: string) {
 }
 
 async function seed() {
-  const databaseUrl = process.env.DATABASE_URL;
-  const adminPassword = "admin123@"
-  if (!databaseUrl || !adminPassword) {
-    throw new Error("Set DATABASE_URL and SEED_ADMIN_PASSWORD before running the seed.");
-  }
-
-  const url = new URL(databaseUrl);
-  const schema = process.env.SUPABASE_DB_SCHEMA?.trim();
-  if (schema) url.searchParams.set("schema", schema);
-
-  const adminHash = await bcrypt.hash(adminPassword, 10);
-  const prisma = new PrismaClient({ datasourceUrl: url.toString() });
+  const contentOnly = process.argv.includes("--content-only");
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL before running the seed.");
+  if (!contentOnly && !password) throw new Error("Set SEED_ADMIN_PASSWORD for the initial seed.");
   try {
-    await prisma.$transaction((tx) => seedData(tx, adminHash), { timeout: 30000 });
-    console.log("GIEO & Partner CMS seed completed!");
+    const adminHash = !contentOnly && password ? await bcrypt.hash(password, 10) : null;
+    const result = await prisma.$transaction(async (tx) => {
+      if (adminHash) await seedData(tx, adminHash);
+      return seedContent(tx);
+    }, { timeout: 30000 });
+    console.log(`Inserted ${result.count} additional posts and projects.`);
   } finally {
     await prisma.$disconnect();
   }

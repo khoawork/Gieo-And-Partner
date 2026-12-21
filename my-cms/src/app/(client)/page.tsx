@@ -5,6 +5,7 @@ import { getServerLocale } from "@/lib/i18n";
 import { postService } from "@/services/post.service";
 import { getHeroVideoSetting, getPageSectionOverrides, getServicesList } from "@/lib/page-content";
 import { HOME_STATS, homeServiceKey, PROCESS_STEPS } from "@/data/gieo-content";
+import { ServiceCover } from "@/components/ui/ServiceCover";
 
 export const dynamic = "force-dynamic";
 
@@ -248,24 +249,7 @@ export default async function HomePage() {
                   href={`/services/${svc.slug}`}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-1 hover:border-[#1240FF]/40 hover:shadow-xl"
                 >
-                  {imageUrl ? (
-                    <div className="relative aspect-video overflow-hidden bg-slate-100">
-                      <Image
-                        src={imageUrl}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1280px) 389px, (min-width: 1024px) 32vw, (min-width: 768px) 48vw, 100vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 font-display text-sm font-bold text-[#071D42]">
-                        {svc.code}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="px-6 pt-6 font-display text-sm font-bold text-[#1240FF]">
-                      {svc.code}
-                    </span>
-                  )}
+                  <ServiceCover imageUrl={imageUrl} code={svc.code} />
                   <div className="flex flex-1 flex-col p-6">
                     <h3 className="font-display text-xl font-bold text-[#050C19]">
                       {ov("H03", `${key}Title`, svc.name)}
