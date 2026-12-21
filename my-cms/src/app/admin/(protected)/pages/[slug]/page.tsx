@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { EDITABLE_PAGES } from "@/data/page-sections";
-import { getHeroVideoSetting, getPageSectionOverrides } from "@/lib/page-content";
+import { EDITABLE_PAGES, homeServiceFields } from "@/data/page-sections";
+import { getHeroVideoSetting, getPageSectionOverrides, getServicesList } from "@/lib/page-content";
 import { postService } from "@/services/post.service";
 import { PageSectionEditor } from "@/components/admin/PageSectionEditor";
 
@@ -18,7 +18,7 @@ export default async function AdminPageEditorRoute({
   const needProjects = slug === "home" || slug === "projects";
   const needPosts = slug === "home" || slug === "insights";
 
-  const [overrides, projectsRes, postsRes, legacyHeroVideo] = await Promise.all([
+  const [overrides, projectsRes, postsRes, legacyHeroVideo, services] = await Promise.all([
     getPageSectionOverrides(slug),
     needProjects
       ? postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50, lite: true })
@@ -27,7 +27,24 @@ export default async function AdminPageEditorRoute({
       ? postService.listPosts({ type: "INSIGHT", status: "PUBLISHED", limit: 50, lite: true })
       : Promise.resolve({ items: [] }),
     slug === "home" ? getHeroVideoSetting() : null,
+    slug === "home"
+      ? Promise.all([
+          getServicesList("vi", { includeHidden: true }),
+          getServicesList("en", { includeHidden: true }),
+        ])
+      : null,
   ]);
+
+  const page = services
+    ? {
+        ...pageConfig,
+        sections: pageConfig.sections.map((section) =>
+          section.id === "H03"
+            ? { ...section, fields: [...section.fields, ...homeServiceFields(...services)] }
+            : section
+        ),
+      }
+    : pageConfig;
 
   const initialOverrides = legacyHeroVideo
     ? {
@@ -44,7 +61,7 @@ export default async function AdminPageEditorRoute({
 
   return (
     <PageSectionEditor
-      page={pageConfig}
+      page={page}
       initialOverrides={initialOverrides}
       availableProjects={projectsRes.items.map((p) => ({
         id: p.id,

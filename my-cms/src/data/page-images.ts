@@ -3,6 +3,19 @@ export const pageImages: Record<string, Record<string, Record<string, string>>> 
     H01: {
       heroImageUrl: "/images/editorial/creative-workshop.jpg", // Pexels 7213516
     },
+    H02: {
+      stat1IconUrl: "/images/icons/integrated-fields.svg",
+      stat2IconUrl: "/images/icons/unified-solution.svg",
+      stat3IconUrl: "/images/icons/holistic-thinking.svg",
+    },
+    H03: {
+      svc1ImageUrl: "/images/editorial/service-branding.jpg", // Pexels 4623464
+      svc2ImageUrl: "/images/editorial/service-creative.jpg", // Pexels 16313657
+      svc3ImageUrl: "/images/editorial/service-media.jpg", // Pexels 6883807
+      svc4ImageUrl: "/images/editorial/service-events.jpg", // Pexels 21790478
+      svc5ImageUrl: "/images/editorial/service-heritage.jpg", // Pexels 30933143
+      svc6ImageUrl: "/images/editorial/service-community.jpg", // Pexels 6238033
+    },
   },
   about: {
     A01: {

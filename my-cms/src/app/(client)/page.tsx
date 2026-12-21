@@ -4,8 +4,7 @@ import { ArrowRight, CheckCircle2, Compass, Layers, Lightbulb, ShieldCheck, Spar
 import { getServerLocale } from "@/lib/i18n";
 import { postService } from "@/services/post.service";
 import { getHeroVideoSetting, getPageSectionOverrides, getServicesList } from "@/lib/page-content";
-import { PROCESS_STEPS } from "@/data/gieo-content";
-import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { HOME_STATS, homeServiceKey, PROCESS_STEPS } from "@/data/gieo-content";
 
 export const dynamic = "force-dynamic";
 
@@ -157,7 +156,7 @@ export default async function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
            
-              <h2 className="mt-3 font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
+              <h2 className="mt-3 text-balance font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
                 {ov("H02", "title", isVi ? "Hệ giải pháp sáng tạo tích hợp đa lĩnh vực" : "An integrated multidisciplinary creative offering")}
               </h2>
               <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -178,30 +177,34 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
-              <div className="rounded-2xl border border-slate-200 bg-[#D5E9FC]/30 p-6">
-                <div className="font-display text-3xl font-bold text-[#1240FF]">
-                  {ov("H02", "stat1Number", "06")}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-[#050C19]">
-                  {ov("H02", "stat1Label", isVi ? "Lĩnh vực tích hợp" : "Six integrated fields")}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-[#D5E9FC]/30 p-6">
-                <div className="font-display text-3xl font-bold text-[#1240FF]">
-                  {ov("H02", "stat2Number", "01")}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-[#050C19]">
-                  {ov("H02", "stat2Label", isVi ? "Hệ giải pháp đồng bộ" : "One integrated offering")}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-[#D5E9FC]/30 p-6">
-                <div className="font-display text-3xl font-bold text-[#1240FF]">
-                  {ov("H02", "stat3Number", "360°")}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-[#050C19]">
-                  {ov("H02", "stat3Label", isVi ? "Tư duy toàn diện" : "Holistic thinking")}
-                </div>
-              </div>
+              {HOME_STATS.map((stat, index) => {
+                const key = `stat${index + 1}`;
+                const iconUrl = ov("H02", `${key}IconUrl`, "");
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-[#D5E9FC]/30 p-6 sm:flex-col-reverse sm:items-start lg:flex-row lg:items-center"
+                  >
+                    <div className="min-w-0 break-words">
+                      <div className="font-display text-3xl font-bold text-[#1240FF]">
+                        {ov("H02", `${key}Number`, stat.number)}
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-[#050C19]">
+                        {ov("H02", `${key}Label`, stat[locale])}
+                      </div>
+                    </div>
+                    {iconUrl && (
+                      <Image
+                        src={iconUrl}
+                        alt=""
+                        width={56}
+                        height={56}
+                        className="size-14 shrink-0 object-contain sm:size-11 lg:size-14"
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -210,7 +213,7 @@ export default async function HomePage() {
       {/* H03 · ONE VISION. SIX CAPABILITIES. */}
       <section className="bg-slate-50 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
           
               <h2 className="mt-2 font-display text-3xl font-bold text-[#050C19] sm:text-4xl">
@@ -236,34 +239,44 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {servicesList.map((svc, idx) => {
-              const titleOverride = ov("H03", `svc${idx + 1}Title`, svc.name);
-              const descOverride = ov("H03", `svc${idx + 1}Desc`, svc.tagline);
+            {servicesList.map((svc) => {
+              const key = homeServiceKey(svc.slug);
+              const imageUrl = ov("H03", `${key}ImageUrl`, "");
               return (
                 <Link
                   key={svc.slug}
                   href={`/services/${svc.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 transition-all hover:-translate-y-1 hover:border-[#1240FF]/40 hover:shadow-xl"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-1 hover:border-[#1240FF]/40 hover:shadow-xl"
                 >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#071D42] text-[#00C9EF] transition-colors group-hover:bg-[#1240FF] group-hover:text-white">
-                        <ServiceIcon name={svc.iconName} className="h-6 w-6" />
-                      </div>
-                      <span className="font-display text-sm font-bold text-slate-300 group-hover:text-[#1240FF]">
+                  {imageUrl ? (
+                    <div className="relative aspect-video overflow-hidden bg-slate-100">
+                      <Image
+                        src={imageUrl}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1280px) 389px, (min-width: 1024px) 32vw, (min-width: 768px) 48vw, 100vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 font-display text-sm font-bold text-[#071D42]">
                         {svc.code}
                       </span>
                     </div>
-                    <h3 className="mt-6 font-display text-xl font-bold text-[#050C19]">
-                      {titleOverride}
+                  ) : (
+                    <span className="px-6 pt-6 font-display text-sm font-bold text-[#1240FF]">
+                      {svc.code}
+                    </span>
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="font-display text-xl font-bold text-[#050C19]">
+                      {ov("H03", `${key}Title`, svc.name)}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {descOverride}
+                      {ov("H03", `${key}Desc`, svc.tagline)}
                     </p>
-                  </div>
-                  <div className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1240FF]">
-                    {isVi ? "Xem chi tiết" : "Learn more"}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold text-[#1240FF]">
+                      {isVi ? "Xem chi tiết" : "Learn more"}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
                   </div>
                 </Link>
               );

@@ -1,4 +1,6 @@
-import { SERVICES_DATA } from "@/data/gieo-content";
+import { HOME_STATS, homeServiceKey, SERVICES_DATA } from "@/data/gieo-content";
+import { pageImages } from "@/data/page-images";
+import type { DynamicServiceItem } from "@/lib/page-content";
 
 export interface PageSectionField {
   key: string;
@@ -17,6 +19,8 @@ export interface PageSectionField {
   defaultVi: string;
   defaultEn: string;
   group?: string;
+  imageLayout?: "icon" | "landscape";
+  placeholder?: { vi: string; en: string };
 }
 
 export interface PageSectionConfig {
@@ -30,6 +34,45 @@ export interface EditablePageConfig {
   name: string;
   publicPath: string;
   sections: PageSectionConfig[];
+}
+
+function homeImageField(section: "H02" | "H03", key: string, group: string): PageSectionField {
+  const url = pageImages.home[section][key] ?? "";
+  return {
+    key,
+    group,
+    label: section === "H02" ? "Biểu tượng" : "Ảnh minh họa (16:9)",
+    type: "media_image",
+    imageLayout: section === "H02" ? "icon" : "landscape",
+    defaultVi: url,
+    defaultEn: url,
+  };
+}
+
+export function homeServiceFields(vi: DynamicServiceItem[], en: DynamicServiceItem[]) {
+  const byVi = new Map(vi.map((service) => [service.slug, service]));
+  const byEn = new Map(en.map((service) => [service.slug, service]));
+  const slugs = new Set([...byVi.keys(), ...byEn.keys()]);
+
+  return Array.from(slugs).flatMap<PageSectionField>((slug) => {
+    const serviceVi = byVi.get(slug);
+    const serviceEn = byEn.get(slug);
+    const key = homeServiceKey(slug);
+    const group = `Lĩnh vực ${serviceVi?.code ?? serviceEn?.code} · ${serviceVi?.name || serviceEn?.name || slug}`;
+    // Blank overrides let the homepage follow future edits to the services page.
+    const text = { type: "text" as const, defaultVi: "", defaultEn: "", group };
+    return [
+      {
+        ...text, key: `${key}Title`, label: "Tên lĩnh vực",
+        placeholder: { vi: serviceVi?.name ?? "", en: serviceEn?.name ?? "" },
+      },
+      {
+        ...text, key: `${key}Desc`, label: "Mô tả ngắn",
+        placeholder: { vi: serviceVi?.tagline ?? "", en: serviceEn?.tagline ?? "" },
+      },
+      homeImageField("H03", `${key}ImageUrl`, group),
+    ];
+  });
 }
 
 export const EDITABLE_PAGES: EditablePageConfig[] = [
@@ -117,12 +160,15 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
             defaultVi: "Tìm hiểu thêm",
             defaultEn: "Learn more",
           },
-          { key: "stat1Number", label: "Con số", type: "text", defaultVi: "06", defaultEn: "06", group: "Thông số 1" },
-          { key: "stat1Label", label: "Mô tả", type: "text", defaultVi: "Lĩnh vực tích hợp", defaultEn: "Six integrated fields", group: "Thông số 1" },
-          { key: "stat2Number", label: "Con số", type: "text", defaultVi: "01", defaultEn: "01", group: "Thông số 2" },
-          { key: "stat2Label", label: "Mô tả", type: "text", defaultVi: "Hệ giải pháp đồng bộ", defaultEn: "One integrated offering", group: "Thông số 2" },
-          { key: "stat3Number", label: "Con số", type: "text", defaultVi: "360°", defaultEn: "360°", group: "Thông số 3" },
-          { key: "stat3Label", label: "Mô tả", type: "text", defaultVi: "Tư duy toàn diện", defaultEn: "Holistic thinking", group: "Thông số 3" },
+          ...HOME_STATS.flatMap<PageSectionField>((stat, index) => {
+            const key = `stat${index + 1}`;
+            const group = `Thông số ${index + 1}`;
+            return [
+              { key: `${key}Number`, label: "Con số", type: "text", defaultVi: stat.number, defaultEn: stat.number, group },
+              { key: `${key}Label`, label: "Mô tả", type: "text", defaultVi: stat.vi, defaultEn: stat.en, group },
+              homeImageField("H02", `${key}IconUrl`, group),
+            ];
+          }),
         ],
       },
       {
@@ -146,18 +192,6 @@ export const EDITABLE_PAGES: EditablePageConfig[] = [
               "From strategic foundations to execution, we develop solutions tailored to each objective and context.",
           },
           { key: "ctaLabel", label: "Nút Khám phá dịch vụ", type: "text", defaultVi: "Khám phá dịch vụ", defaultEn: "Explore services" },
-          { key: "svc1Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Chiến lược & Thương hiệu", defaultEn: "Strategy & Branding", group: "Lĩnh vực 01" },
-          { key: "svc1Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Xây dựng chiến lược, định vị và phát triển thương hiệu khác biệt.", defaultEn: "Build strategy, positioning and distinctive brands.", group: "Lĩnh vực 01" },
-          { key: "svc2Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Sáng tạo & Thiết kế", defaultEn: "Creative & Design", group: "Lĩnh vực 02" },
-          { key: "svc2Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Chuyển hóa ý tưởng thành ngôn ngữ thiết kế và trải nghiệm thị giác.", defaultEn: "Translate ideas into design and visual experiences.", group: "Lĩnh vực 02" },
-          { key: "svc3Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Truyền thông số & Nội dung", defaultEn: "Digital & Media", group: "Lĩnh vực 03" },
-          { key: "svc3Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Kết nối thương hiệu với công chúng qua nội dung đa nền tảng.", defaultEn: "Connect brands and audiences through multi-platform content.", group: "Lĩnh vực 03" },
-          { key: "svc4Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Sự kiện & Trải nghiệm", defaultEn: "Event & Experience", group: "Lĩnh vực 04" },
-          { key: "svc4Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Kiến tạo sự kiện và trải nghiệm có dấu ấn.", defaultEn: "Create memorable events and experiences.", group: "Lĩnh vực 04" },
-          { key: "svc5Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Văn hóa & Di sản", defaultEn: "Culture & Heritage", group: "Lĩnh vực 05" },
-          { key: "svc5Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Phát huy giá trị văn hóa, di sản bằng giải pháp sáng tạo.", defaultEn: "Advance cultural and heritage value through creative solutions.", group: "Lĩnh vực 05" },
-          { key: "svc6Title", label: "Tên lĩnh vực", type: "text", defaultVi: "Cộng đồng & Giáo dục", defaultEn: "Community & Education", group: "Lĩnh vực 06" },
-          { key: "svc6Desc", label: "Mô tả ngắn", type: "text", defaultVi: "Kết nối con người, phát triển tri thức và tác động tích cực.", defaultEn: "Connect people, grow knowledge and foster positive impact.", group: "Lĩnh vực 06" },
         ],
       },
       {

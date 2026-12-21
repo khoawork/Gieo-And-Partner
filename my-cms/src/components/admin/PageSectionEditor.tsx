@@ -301,6 +301,13 @@ export function PageSectionEditor({
               </h2>
             </div>
 
+            {activeSection.fields.some((field) => field.imageLayout) && (
+              <p className="text-xs leading-relaxed text-slate-600">
+                Tệp tải lên dùng cho cả hai ngôn ngữ. Để dùng ảnh riêng, dán đường dẫn ở từng tab.
+                {activeSection.id === "H03" && " Để trống tên hoặc mô tả để dùng nội dung từ trang Dịch vụ."}
+              </p>
+            )}
+
             <div className="space-y-4">
               {(() => {
                 type FieldItem = (typeof activeSection.fields)[number];
@@ -317,9 +324,10 @@ export function PageSectionEditor({
                 const renderFieldInput = (field: FieldItem) => {
                   const currentVal =
                     values[activeSection.id]?.[field.key]?.[langTab] ?? "";
+                  const defaultImage = langTab === "vi" ? field.defaultVi : field.defaultEn;
 
                   return (
-                    <div key={field.key}>
+                    <div key={field.key} className={field.imageLayout ? "sm:col-span-2" : undefined}>
                       <label className="block text-xs font-semibold text-slate-700">
                         {field.label} ({langTab.toUpperCase()})
                       </label>
@@ -342,7 +350,7 @@ export function PageSectionEditor({
                             type="text"
                             aria-label={`${field.label} (${langTab.toUpperCase()})`}
                             value={currentVal}
-                            disabled={isHomeHero && (saving || uploadingKey !== null)}
+                            disabled={saving || uploadingKey === field.key || uploadingKey === "hero"}
                             onChange={(e) =>
                               updateField(field.key, langTab, e.target.value)
                             }
@@ -356,16 +364,17 @@ export function PageSectionEditor({
                               ) : (
                                 <UploadCloud className="h-4 w-4" />
                               )}
-                              <span>Tải tệp</span>
+                              <span>{field.imageLayout ? "Tải ảnh lên" : "Tải tệp"}</span>
                               <input
                                 type="file"
+                                aria-label={`Tải lên ${field.label} · ${field.group ?? activeSection.label}`}
                                 disabled={saving || uploadingKey !== null}
                                 accept={
                                   field.type === "media_video"
                                     ? "video/mp4,video/webm,video/ogg"
                                     : field.type === "media_file"
                                     ? ".pdf,.doc,.docx,.ppt,.pptx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                                    : "image/*"
+                                    : heroImageTypes.join(",")
                                 }
                                 onChange={(e) =>
                                   handleMediaUpload(
@@ -384,6 +393,17 @@ export function PageSectionEditor({
                           )}
                         </div>
 
+                        {field.imageLayout && defaultImage && currentVal !== defaultImage && (
+                          <button
+                            type="button"
+                            disabled={saving || uploadingKey !== null}
+                            onClick={() => updateField(field.key, langTab, defaultImage)}
+                            className="text-xs font-semibold text-[#1240FF] hover:underline"
+                          >
+                            Khôi phục ảnh mặc định ({langTab.toUpperCase()})
+                          </button>
+                        )}
+
                         {currentVal && field.type === "media_video" && (
                           <video
                             src={currentVal}
@@ -396,7 +416,13 @@ export function PageSectionEditor({
                           <img
                             src={currentVal}
                             alt={field.label}
-                            className="max-h-44 w-full rounded-lg border border-slate-200 object-cover"
+                            className={`rounded-lg border border-slate-200 ${
+                              field.imageLayout === "icon"
+                                ? "size-16 bg-[#D5E9FC]/30 object-contain p-2"
+                                : field.imageLayout === "landscape"
+                                ? "aspect-video w-full max-w-xs object-cover"
+                                : "max-h-44 w-full object-cover"
+                            }`}
                           />
                         )}
                         {currentVal && field.type === "media_file" && (
@@ -1236,6 +1262,7 @@ export function PageSectionEditor({
                         <input
                           type="text"
                           value={currentVal}
+                          placeholder={field.placeholder?.[langTab]}
                           onChange={(e) =>
                             updateField(field.key, langTab, e.target.value)
                           }

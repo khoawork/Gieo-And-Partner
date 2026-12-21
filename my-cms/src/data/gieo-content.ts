@@ -1,5 +1,11 @@
 import type { ServiceItem } from "@/types";
 
+export const HOME_STATS = [
+  { number: "06", vi: "Lĩnh vực tích hợp", en: "Six integrated fields" },
+  { number: "01", vi: "Hệ giải pháp đồng bộ", en: "One integrated offering" },
+  { number: "360°", vi: "Tư duy toàn diện", en: "Holistic thinking" },
+];
+
 export const SERVICES_DATA: ServiceItem[] = [
   {
     slug: "branding",
@@ -390,6 +396,12 @@ export const SERVICES_DATA: ServiceItem[] = [
     ],
   },
 ];
+
+// Keep existing H03 settings for the six built-in services, even when some are hidden.
+export function homeServiceKey(slug: string) {
+  const index = SERVICES_DATA.findIndex((service) => service.slug === slug);
+  return index < 0 ? `svc-${slug}-` : `svc${index + 1}`;
+}
 
 export const PROCESS_STEPS = [
   {
