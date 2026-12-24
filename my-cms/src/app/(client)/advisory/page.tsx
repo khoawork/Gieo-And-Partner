@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides } from "@/lib/page-content";
 
@@ -62,7 +63,11 @@ export default async function AdvisoryPage() {
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="Advisory Board"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -102,6 +107,8 @@ export default async function AdvisoryPage() {
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#071D42]">
                   {advisor.imageUrl ? (
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={advisor.imageUrl}
                       alt={advisor.name}
                       className="h-full w-full object-cover"

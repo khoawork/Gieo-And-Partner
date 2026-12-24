@@ -13,20 +13,9 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.r2.dev",
-      },
-      {
-        protocol: "https",
-        hostname: "**.r2.cloudflarestorage.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+    localPatterns: [
+      { pathname: "/images/**" },
+      { pathname: "/api/media/file" },
     ],
   },
   turbopack: {

@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock, Newspaper } from "lucide-react";
@@ -75,7 +76,11 @@ export default async function InsightDetailPage({
       <section className="relative overflow-hidden border-b border-slate-200 bg-[#050C19] py-16 text-white sm:py-24">
         {post.featuredImageUrl && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={post.featuredImageUrl}
               alt={title}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
@@ -160,6 +165,8 @@ export default async function InsightDetailPage({
           {post.featuredImageUrl && (
             <div className="mt-7 overflow-hidden rounded-xl border border-slate-200">
               <img
+                loading="lazy"
+                decoding="async"
                 src={post.featuredImageUrl}
                 alt={title}
                 className="w-full object-cover"
@@ -197,6 +204,8 @@ export default async function InsightDetailPage({
                   <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-[#071D42]">
                     {rel.featuredImageUrl ? (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={rel.featuredImageUrl}
                         alt={isVi ? rel.titleVi : rel.titleEn}
                         className="h-full w-full object-cover"

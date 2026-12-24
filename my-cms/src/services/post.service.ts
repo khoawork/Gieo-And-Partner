@@ -9,6 +9,7 @@ type ListPostsParams = {
   type?: PostType;
   status?: PostStatus;
   categorySlug?: string;
+  ids?: string[];
   featured?: boolean;
   search?: string;
   page?: number;
@@ -50,6 +51,7 @@ export const postService = {
       type: params.type,
       status: params.status,
       categorySlug: params.categorySlug || undefined,
+      ids: params.ids?.length ? params.ids : undefined,
       featured: params.featured,
       search: params.search || undefined,
       page: Number.isFinite(page) ? Math.max(1, page) : 1,

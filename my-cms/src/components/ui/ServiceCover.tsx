@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CmsImage } from "@/components/ui/CmsImage";
 
 export function ServiceCover({ imageUrl, code }: { imageUrl?: string; code: string }) {
   if (!imageUrl) {
@@ -6,7 +6,7 @@ export function ServiceCover({ imageUrl, code }: { imageUrl?: string; code: stri
   }
   return (
     <div className="relative aspect-video overflow-hidden bg-slate-100">
-      <Image
+      <CmsImage
         src={imageUrl}
         alt=""
         fill

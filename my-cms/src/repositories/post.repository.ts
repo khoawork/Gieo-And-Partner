@@ -31,6 +31,7 @@ export const postRepository = {
     type?: PostType;
     status?: PostStatus;
     categorySlug?: string;
+    ids?: string[];
     featured?: boolean;
     search?: string;
     page?: number;
@@ -45,6 +46,7 @@ export const postRepository = {
     if (useDirectDatabase) {
       const { prisma } = await import("@/lib/prisma");
       const where: Prisma.PostWhereInput = {
+        id: params.ids?.length ? { in: params.ids } : undefined,
         type: params.type,
         status: params.status,
         isFeatured: params.featured,
@@ -86,6 +88,7 @@ export const postRepository = {
       .select(params.lite ? POST_LITE_SELECT : POST_SELECT, { count: "exact" });
 
     if (params.type) query = query.eq("type", params.type);
+    if (params.ids?.length) query = query.in("id", params.ids);
     if (params.status) query = query.eq("status", params.status);
     if (params.featured !== undefined) query = query.eq("isFeatured", params.featured);
     if (categoryId) query = query.eq("categoryId", categoryId);

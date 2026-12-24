@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import Link from "next/link";
 import Form from "next/form";
 import { Suspense } from "react";
@@ -18,7 +19,8 @@ export default async function InsightsPage({
   const sp = await searchParams;
   const activeCategory = sp.category || "";
   const search = sp.search || "";
-  const page = Number(sp.page || "1");
+  const requestedPage = Number(sp.page);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   return (
     <Suspense key={JSON.stringify([activeCategory, search, page])} fallback={<Loading />}>
       <InsightsContent activeCategory={activeCategory} search={search} page={page} />
@@ -31,45 +33,29 @@ async function InsightsContent({ activeCategory, search, page }: {
   search: string;
   page: number;
 }) {
-  const locale = await getServerLocale();
-  const isVi = locale === "vi";
-
-  const [categories, { items: allPosts }, pageOverrides] = await Promise.all([
+  const limit = 9;
+  const overrides = getPageSectionOverrides("insights");
+  const [locale, categories, pageOverrides, { items: posts, total }] = await Promise.all([
+    getServerLocale(),
     categoryService.listCategories("INSIGHT"),
-    postService.listPosts({
-      type: "INSIGHT",
-      status: "PUBLISHED",
-      categorySlug: activeCategory || undefined,
-      search: search || undefined,
-      page: 1,
-      limit: 100,
-      lite: true,
+    overrides,
+    overrides.then((sections) => {
+      const selection = sections.N01?.selectedInsightIds;
+      const ids = (selection?.vi || selection?.en || "").split(",").map((id) => id.trim()).filter(Boolean);
+      return postService.listPosts({
+        type: "INSIGHT", status: "PUBLISHED", categorySlug: activeCategory || undefined,
+        search: search || undefined,
+        ids, page, limit, lite: true,
+      });
     }),
-    getPageSectionOverrides("insights"),
   ]);
+  const isVi = locale === "vi";
 
   const ov = (sec: string, key: string, fallback: string) => {
     const val = isVi ? pageOverrides[sec]?.[key]?.vi : pageOverrides[sec]?.[key]?.en;
     return val || fallback;
   };
 
-  const selectedIdsRaw =
-    pageOverrides["N01"]?.["selectedInsightIds"]?.vi ||
-    pageOverrides["N01"]?.["selectedInsightIds"]?.en ||
-    "";
-  const selectedIds = selectedIdsRaw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const filteredPosts =
-    selectedIds.length > 0
-      ? allPosts.filter((p) => selectedIds.includes(p.id))
-      : allPosts;
-
-  const limit = 9;
-  const total = filteredPosts.length;
-  const posts = filteredPosts.slice((page - 1) * limit, page * limit);
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const heroImg = ov("N01", "heroImageUrl", "");
 
@@ -82,7 +68,11 @@ async function InsightsContent({ activeCategory, search, page }: {
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="GIEO Insights"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -167,8 +157,10 @@ async function InsightsContent({ activeCategory, search, page }: {
                 >
                   <div>
                     {post.featuredImageUrl && (
-                      <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
-                        <img
+                      <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
+                        <CmsImage
+                          fill
+                          sizes="(min-width: 1280px) 389px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                           src={post.featuredImageUrl}
                           alt={isVi ? post.titleVi : post.titleEn}
                           className="h-full w-full object-cover"

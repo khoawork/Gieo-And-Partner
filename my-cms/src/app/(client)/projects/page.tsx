@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Lightbulb } from "lucide-react";
@@ -16,7 +17,8 @@ export default async function ProjectsPage({
 }) {
   const sp = await searchParams;
   const activeCategory = sp.category || "";
-  const page = Number(sp.page || "1");
+  const requestedPage = Number(sp.page);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   return (
     <Suspense key={JSON.stringify([activeCategory, page])} fallback={<Loading />}>
       <ProjectsContent activeCategory={activeCategory} page={page} />
@@ -25,44 +27,28 @@ export default async function ProjectsPage({
 }
 
 async function ProjectsContent({ activeCategory, page }: { activeCategory: string; page: number }) {
-  const locale = await getServerLocale();
-  const isVi = locale === "vi";
-
-  const [categories, { items: allProjects }, pageOverrides] = await Promise.all([
+  const limit = 9;
+  const overrides = getPageSectionOverrides("projects");
+  const [locale, categories, pageOverrides, { items: projects, total }] = await Promise.all([
+    getServerLocale(),
     categoryService.listCategories("PROJECT"),
-    postService.listPosts({
-      type: "PROJECT",
-      status: "PUBLISHED",
-      categorySlug: activeCategory || undefined,
-      page: 1,
-      limit: 100,
-      lite: true,
+    overrides,
+    overrides.then((sections) => {
+      const selection = sections.P01?.selectedProjectIds;
+      const ids = (selection?.vi || selection?.en || "").split(",").map((id) => id.trim()).filter(Boolean);
+      return postService.listPosts({
+        type: "PROJECT", status: "PUBLISHED", categorySlug: activeCategory || undefined,
+        ids, page, limit, lite: true,
+      });
     }),
-    getPageSectionOverrides("projects"),
   ]);
+  const isVi = locale === "vi";
 
   const ov = (sec: string, key: string, fallback: string) => {
     const val = isVi ? pageOverrides[sec]?.[key]?.vi : pageOverrides[sec]?.[key]?.en;
     return val || fallback;
   };
 
-  const selectedIdsRaw =
-    pageOverrides["P01"]?.["selectedProjectIds"]?.vi ||
-    pageOverrides["P01"]?.["selectedProjectIds"]?.en ||
-    "";
-  const selectedIds = selectedIdsRaw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const filteredProjects =
-    selectedIds.length > 0
-      ? allProjects.filter((p) => selectedIds.includes(p.id))
-      : allProjects;
-
-  const limit = 9;
-  const total = filteredProjects.length;
-  const projects = filteredProjects.slice((page - 1) * limit, page * limit);
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const heroImg = ov("P01", "heroImageUrl", "");
 
@@ -75,7 +61,11 @@ async function ProjectsContent({ activeCategory, page }: { activeCategory: strin
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="GIEO Projects"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -142,7 +132,9 @@ async function ProjectsContent({ activeCategory, page }: { activeCategory: strin
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071D42]">
                     {project.featuredImageUrl ? (
-                      <img
+                      <CmsImage
+                        fill
+                        sizes="(min-width: 1280px) 389px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         src={project.featuredImageUrl}
                         alt={isVi ? project.titleVi : project.titleEn}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

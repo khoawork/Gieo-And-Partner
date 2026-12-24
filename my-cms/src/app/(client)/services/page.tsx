@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { CmsImage } from "@/components/ui/CmsImage";
 import { ArrowRight } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides, getServicesList } from "@/lib/page-content";
@@ -30,12 +30,12 @@ export default async function ServicesPage() {
       >
         {heroImg && (
           <>
-            <Image
+            <CmsImage
               src={heroImg}
               alt=""
               fill
               sizes="100vw"
-              loading="eager"
+              loading="eager" fetchPriority="high"
               className="pointer-events-none object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#050C19]/90 via-[#050C19]/65 to-[#050C19]/35" />

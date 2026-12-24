@@ -35,6 +35,8 @@ export function SidebarAds({
               <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-[#071D42]">
                 {ad.imageUrl ? (
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={ad.imageUrl}
                     alt={ad.title}
                     className="h-full w-full object-cover"
@@ -52,6 +54,8 @@ export function SidebarAds({
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:shadow-md">
               {ad.imageUrl ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={ad.imageUrl}
                   alt={ad.title}
                   className="w-full object-cover"
@@ -66,6 +70,8 @@ export function SidebarAds({
             <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-[#071D42]">
               {ad.imageUrl ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={ad.imageUrl}
                   alt={ad.title}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

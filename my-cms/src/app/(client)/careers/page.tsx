@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides } from "@/lib/page-content";
 import { JOB_FAMILIES } from "@/data/gieo-content";
@@ -29,7 +30,11 @@ export default async function CareersPage() {
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="Careers at GIEO"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"

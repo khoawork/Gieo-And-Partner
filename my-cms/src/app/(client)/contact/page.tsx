@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { getPageSectionOverrides } from "@/lib/page-content";
@@ -28,7 +29,11 @@ export default async function ContactPage() {
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="Contact GIEO & Partner"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"

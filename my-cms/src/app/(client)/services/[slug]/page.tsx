@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { CmsImage } from "@/components/ui/CmsImage";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
@@ -27,7 +27,7 @@ export default async function ServiceDetailPage({
       <section className="gieo-hero-bg relative flex min-h-[60vh] items-center overflow-hidden text-white">
         {service.imageUrl && (
           <>
-            <Image src={service.imageUrl} alt="" fill sizes="100vw" loading="eager" className="object-cover" />
+            <CmsImage src={service.imageUrl} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="object-cover" />
             <div className="absolute inset-0 bg-linear-to-r from-[#050C19]/95 via-[#050C19]/75 to-[#050C19]/40" />
           </>
         )}

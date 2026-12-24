@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/ui/CmsImage";
 import Link from "next/link";
 import { ArrowRight, UserCheck } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
@@ -42,7 +43,11 @@ export default async function AboutPage() {
       >
         {heroImg && (
           <>
-            <img
+            <CmsImage
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               src={heroImg}
               alt="About GIEO & Partner"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -90,6 +95,8 @@ export default async function AboutPage() {
             <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
               {whoImg ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={whoImg}
                   alt={ov("A02", "whoTitle", "Who we are")}
                   className="h-full w-full object-cover"
@@ -107,6 +114,8 @@ export default async function AboutPage() {
             <div className="order-2 aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 lg:order-1">
               {meaningImg ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={meaningImg}
                   alt={ov("A02", "meaningTitle", "Brand Story")}
                   className="h-full w-full object-cover"
@@ -284,6 +293,8 @@ export default async function AboutPage() {
               <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#071D42]">
                 {founderImg ? (
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={founderImg}
                     alt={ov("A08", "founder", CONTACT_INFO.founder)}
                     className="h-full w-full object-cover"
@@ -327,6 +338,8 @@ export default async function AboutPage() {
               {profileImg && (
                 <div className="mt-5 overflow-hidden rounded-xl border border-white/15">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={profileImg}
                     alt="Company Profile Mockup"
                     className="aspect-[16/9] w-full object-cover"

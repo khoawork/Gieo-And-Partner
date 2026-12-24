@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { CmsImage } from "@/components/ui/CmsImage";
 import { ArrowRight, CheckCircle2, Compass, Layers, Lightbulb, ShieldCheck, Sparkles } from "lucide-react";
 import { getServerLocale } from "@/lib/i18n";
 import { postService } from "@/services/post.service";
@@ -13,9 +14,7 @@ export default async function HomePage() {
   const locale = await getServerLocale();
   const isVi = locale === "vi";
 
-  const [{ items: allProjects }, { items: allInsights }, heroSettingData, pageOverrides, servicesList] = await Promise.all([
-    postService.listPosts({ type: "PROJECT", status: "PUBLISHED", limit: 50, lite: true }),
-    postService.listPosts({ type: "INSIGHT", status: "PUBLISHED", limit: 50, lite: true }),
+  const [heroSettingData, pageOverrides, servicesList] = await Promise.all([
     getHeroVideoSetting(),
     getPageSectionOverrides("home"),
     getServicesList(locale),
@@ -25,30 +24,6 @@ export default async function HomePage() {
     const val = isVi ? pageOverrides[sec]?.[key]?.vi : pageOverrides[sec]?.[key]?.en;
     return val || fallback;
   };
-
-  const selectedProjectIdsRaw = ov("H04", "selectedProjectIds", "");
-  const selectedIds = selectedProjectIdsRaw
-    ? selectedProjectIdsRaw.split(",").map((s) => s.trim()).filter(Boolean)
-    : [];
-  const featuredProjects =
-    selectedIds.length > 0
-      ? selectedIds
-          .map((id) => allProjects.find((p) => p.id === id))
-          .filter((p): p is NonNullable<typeof p> => Boolean(p))
-          .slice(0, 6)
-      : allProjects.slice(0, 6);
-
-  const selectedInsightIdsRaw = ov("H08", "selectedInsightIds", "");
-  const selectedInsightIds = selectedInsightIdsRaw
-    ? selectedInsightIdsRaw.split(",").map((s) => s.trim()).filter(Boolean)
-    : [];
-  const latestInsights =
-    selectedInsightIds.length > 0
-      ? selectedInsightIds
-          .map((id) => allInsights.find((p) => p.id === id))
-          .filter((p): p is NonNullable<typeof p> => Boolean(p))
-          .slice(0, 3)
-      : allInsights.slice(0, 3);
 
   const heroVideoUrl =
     ov("H01", "videoUrl", "") ||
@@ -104,7 +79,7 @@ export default async function HomePage() {
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
         ) : heroImageUrl && (
-          <Image
+          <CmsImage
             src={heroImageUrl}
             alt=""
             fill
@@ -195,7 +170,7 @@ export default async function HomePage() {
                       </div>
                     </div>
                     {iconUrl && (
-                      <Image
+                      <CmsImage
                         src={iconUrl}
                         alt=""
                         width={56}
@@ -298,44 +273,9 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <Link
-                key={project.id}
-                href={`/projects/${project.slug}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:shadow-lg"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071D42]">
-                  {project.featuredImageUrl ? (
-                    <img
-                      src={project.featuredImageUrl}
-                      alt={isVi ? project.titleVi : project.titleEn}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#050C19] via-[#071D42] to-[#1240FF] p-6 text-white">
-                      <span className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
-                        {isVi ? project.categoryNameVi : project.categoryNameEn}
-                      </span>
-                      <Lightbulb className="h-8 w-8 text-[#00C9EF]/60" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between text-xs font-medium text-[#1240FF]">
-                    <span>
-                      {(isVi ? project.categoryNameVi : project.categoryNameEn) ?? "Project"}
-                    </span>
-                    {project.timeline && <span className="text-slate-400">{project.timeline}</span>}
-                  </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#050C19] group-hover:text-[#1240FF]">
-                    {isVi ? project.titleVi : project.titleEn}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">
-                    {isVi ? project.excerptVi : project.excerptEn}
-                  </p>
-                </div>
-              </Link>
-            ))}
+            <Suspense fallback={null}>
+              <FeaturedProjects selection={ov("H04", "selectedProjectIds", "")} isVi={isVi} />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -439,29 +379,9 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {latestInsights.map((post) => (
-              <Link
-                key={post.id}
-                href={`/insights/${post.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 p-6 transition-all hover:border-[#1240FF]/40 hover:shadow-md"
-              >
-                <div>
-                  <span className="inline-block rounded-full bg-[#D5E9FC]/60 px-3 py-1 text-xs font-semibold text-[#071D42]">
-                    {(isVi ? post.categoryNameVi : post.categoryNameEn) ?? "Insight"}
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-[#050C19] group-hover:text-[#1240FF]">
-                    {isVi ? post.titleVi : post.titleEn}
-                  </h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-slate-600">
-                    {isVi ? post.excerptVi : post.excerptEn}
-                  </p>
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1240FF]">
-                  {isVi ? "Đọc thêm" : "Read more"}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            ))}
+            <Suspense fallback={null}>
+              <LatestInsights selection={ov("H08", "selectedInsightIds", "")} isVi={isVi} />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -494,4 +414,86 @@ export default async function HomePage() {
       </section>
     </div>
   );
+}
+
+
+async function getHomePosts(type: "PROJECT" | "INSIGHT", selection: string, limit: number) {
+  const ids = selection.split(",").map((id) => id.trim()).filter(Boolean);
+  const { items } = await postService.listPosts({
+    type, status: "PUBLISHED", ids, limit: ids.length || limit, lite: true,
+  });
+  if (!ids.length) return items;
+  const byId = new Map(items.map((item) => [item.id, item]));
+  return ids.flatMap((id) => byId.get(id) ?? []).slice(0, limit);
+}
+
+async function FeaturedProjects({ selection, isVi }: { selection: string; isVi: boolean }) {
+  const featuredProjects = await getHomePosts("PROJECT", selection, 6);
+  return featuredProjects.map((project) => (
+    <Link
+      key={project.id}
+      href={`/projects/${project.slug}`}
+      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:shadow-lg"
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071D42]">
+        {project.featuredImageUrl ? (
+          <CmsImage
+            fill
+            sizes="(min-width: 1280px) 389px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            src={project.featuredImageUrl}
+            alt={isVi ? project.titleVi : project.titleEn}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#050C19] via-[#071D42] to-[#1240FF] p-6 text-white">
+            <span className="font-display text-xs font-semibold uppercase tracking-widest text-[#00C9EF]">
+              {isVi ? project.categoryNameVi : project.categoryNameEn}
+            </span>
+            <Lightbulb className="h-8 w-8 text-[#00C9EF]/60" />
+          </div>
+        )}
+      </div>
+      <div className="p-6">
+        <div className="flex items-center justify-between text-xs font-medium text-[#1240FF]">
+          <span>
+            {(isVi ? project.categoryNameVi : project.categoryNameEn) ?? "Project"}
+          </span>
+          {project.timeline && <span className="text-slate-400">{project.timeline}</span>}
+        </div>
+        <h3 className="mt-2 font-display text-lg font-bold text-[#050C19] group-hover:text-[#1240FF]">
+          {isVi ? project.titleVi : project.titleEn}
+        </h3>
+        <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+          {isVi ? project.excerptVi : project.excerptEn}
+        </p>
+      </div>
+    </Link>
+  ));
+}
+
+async function LatestInsights({ selection, isVi }: { selection: string; isVi: boolean }) {
+  const latestInsights = await getHomePosts("INSIGHT", selection, 3);
+  return latestInsights.map((post) => (
+    <Link
+      key={post.id}
+      href={`/insights/${post.slug}`}
+      className="group flex flex-col justify-between rounded-2xl border border-slate-200 p-6 transition-all hover:border-[#1240FF]/40 hover:shadow-md"
+    >
+      <div>
+        <span className="inline-block rounded-full bg-[#D5E9FC]/60 px-3 py-1 text-xs font-semibold text-[#071D42]">
+          {(isVi ? post.categoryNameVi : post.categoryNameEn) ?? "Insight"}
+        </span>
+        <h3 className="mt-4 font-display text-lg font-bold text-[#050C19] group-hover:text-[#1240FF]">
+          {isVi ? post.titleVi : post.titleEn}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm text-slate-600">
+          {isVi ? post.excerptVi : post.excerptEn}
+        </p>
+      </div>
+      <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1240FF]">
+        {isVi ? "Đọc thêm" : "Read more"}
+        <ArrowRight className="h-3.5 w-3.5" />
+      </span>
+    </Link>
+  ));
 }
