@@ -9,8 +9,16 @@ function getDatabaseUrl() {
   const schema = process.env.SUPABASE_DB_SCHEMA?.trim();
   if (schema) url.searchParams.set("schema", schema);
 
+  const isSharedPooler = url.hostname.endsWith(".pooler.supabase.com");
+  // Application queries use transaction pooling. Prisma CLI keeps the original DATABASE_URL.
+  if (isSharedPooler && (!url.port || url.port === "5432" || url.port === "6543")) {
+    url.port = "6543";
+    url.searchParams.set("pgbouncer", "true");
+    if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "1");
+  }
+
   const isSupabaseHost =
-    url.hostname.endsWith(".pooler.supabase.com") ||
+    isSharedPooler ||
     /^db\.[a-z]{20}\.supabase\.co$/.test(url.hostname);
   if (isSupabaseHost) {
     url.searchParams.set("sslmode", "require");
@@ -34,7 +42,5 @@ export const prisma =
     ? cached.client
     : new PrismaClient({ datasourceUrl: databaseUrl });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.cmsPrisma = { client: prisma, databaseUrl };
-  if (cached && cached.client !== prisma) void cached.client.$disconnect();
-}
+globalForPrisma.cmsPrisma = { client: prisma, databaseUrl };
+if (cached && cached.client !== prisma) void cached.client.$disconnect();
