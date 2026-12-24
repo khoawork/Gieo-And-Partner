@@ -316,14 +316,20 @@ export function PageSectionEditor({
             <div className="space-y-4">
               {(() => {
                 type FieldItem = (typeof activeSection.fields)[number];
+                const isCopy = (field: FieldItem) => field.type === "text" || field.type === "textarea";
+                const isVisual = (field: FieldItem) => field.type === "media_image" || field.type === "media_video";
                 const blocks: { group?: string; fields: FieldItem[] }[] = [];
-                for (const f of activeSection.fields) {
+                for (const field of activeSection.fields) {
+                  const group = isHomeHero ? undefined : field.group;
                   const last = blocks[blocks.length - 1];
-                  if (f.group && last && last.group === f.group) {
-                    last.fields.push(f);
-                  } else {
-                    blocks.push({ group: f.group, fields: [f] });
+                  if (last && last.group === group) {
+                    const previous = last.fields[last.fields.length - 1];
+                    if (group || ((isCopy(previous) || isVisual(previous)) && (isCopy(field) || isVisual(field)))) {
+                      last.fields.push(field);
+                      continue;
+                    }
                   }
+                  blocks.push({ group, fields: [field] });
                 }
 
                 const renderFieldInput = (field: FieldItem) => {
@@ -1034,12 +1040,12 @@ export function PageSectionEditor({
                                             onChange={(event) => setImage(idx, event.target.value)}
                                           />
                                         </label>
-                                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-gieo-blue">
+                                        <label className="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-sm text-xs font-semibold text-gieo-blue focus-within:outline-2 focus-within:outline-offset-2">
                                           <UploadCloud className="size-4" />
                                           {uploadingKey === imageKey ? "Đang tải…" : "Tải ảnh lên"}
                                           <input
                                             type="file"
-                                            className="sr-only"
+                                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                             accept={imageAccept}
                                             onChange={async (event) => {
                                               const file = event.currentTarget.files?.[0];
@@ -1314,51 +1320,62 @@ export function PageSectionEditor({
                   );
                 };
 
-                return blocks.map((block, bIdx) =>
-                  block.group ? (
-                    <div
-                      key={`${block.group}-${bIdx}`}
-                      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
-                    >
-                      <div className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#1240FF]">
-                        {block.group}
+                return blocks.map(({ group, fields }) => {
+                  const copy = fields.filter(isCopy);
+                  const visuals = fields.filter(isVisual);
+                  const split = copy.length > 0 && visuals.length > 0 && copy.length + visuals.length === fields.length;
+
+                  if (!group && !split) {
+                    return fields.map((field) => (
+                      <div key={field.key} className="rounded-xl bg-slate-50/70 p-4">
+                        {renderFieldInput(field)}
                       </div>
-                      {isHomeHero && block.fields.some((field) => field.key === "heroImageUrl") && (
-                        <div className="mb-4 space-y-2">
-                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1240FF] bg-[#D5E9FC]/40 px-3.5 py-2 text-xs font-semibold text-[#1240FF] hover:bg-[#D5E9FC] focus-within:outline-2 focus-within:outline-offset-2 has-[:disabled]:cursor-wait has-[:disabled]:opacity-60">
-                            {uploadingKey === "hero" ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <UploadCloud className="h-4 w-4" />
-                            )}
-                            {uploadingKey === "hero" ? "Đang tải tệp…" : "Tải ảnh hoặc video"}
-                            <input
-                              type="file"
-                              accept={[...heroImageTypes, ...heroVideoTypes].join(",")}
-                              multiple
-                              disabled={saving || uploadingKey !== null}
-                              onChange={handleHeroUpload}
-                              className="sr-only"
-                            />
-                          </label>
-                          <p className="text-xs text-slate-600">
-                            Có thể chọn một ảnh và một video cùng lúc. Trang chủ phát video và dùng ảnh làm ảnh chờ.
-                          </p>
+                    ));
+                  }
+
+                  return (
+                    <div key={fields[0].key} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+                      {group && (
+                        <div className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#1240FF]">
+                          {group}
                         </div>
                       )}
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {block.fields.map((f) => renderFieldInput(f))}
-                      </div>
+                      {split ? (
+                        <div className="grid items-start gap-4 md:grid-cols-2">
+                          <div className="min-w-0 space-y-3">{copy.map(renderFieldInput)}</div>
+                          <div className="min-w-0 space-y-3">
+                            {isHomeHero && (
+                              <div className="mb-4 space-y-2">
+                                <label className="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-[#1240FF] bg-[#D5E9FC]/40 px-3.5 py-2 text-xs font-semibold text-[#1240FF] hover:bg-[#D5E9FC] focus-within:outline-2 focus-within:outline-offset-2 has-[:disabled]:cursor-wait has-[:disabled]:opacity-60">
+                                  {uploadingKey === "hero" ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <UploadCloud className="h-4 w-4" />
+                                  )}
+                                  {uploadingKey === "hero" ? "Đang tải tệp…" : "Tải ảnh hoặc video"}
+                                  <input
+                                    type="file"
+                                    accept={[...heroImageTypes, ...heroVideoTypes].join(",")}
+                                    multiple
+                                    disabled={saving || uploadingKey !== null}
+                                    onChange={handleHeroUpload}
+                                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait"
+                                  />
+                                </label>
+                                <p className="text-xs text-slate-600">
+                                  Có thể chọn một ảnh và một video cùng lúc. Trang chủ phát video và dùng ảnh làm ảnh chờ.
+                                </p>
+                              </div>
+                            )}
+                            {visuals.map(renderFieldInput)}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="grid gap-3 sm:grid-cols-2">{fields.map(renderFieldInput)}</div>
+                      )}
                     </div>
-                  ) : (
-                    <div
-                      key={block.fields[0].key}
-                      className="rounded-xl bg-slate-50/70 p-4"
-                    >
-                      {renderFieldInput(block.fields[0])}
-                    </div>
-                  )
-                );
+                  );
+                });
               })()}
             </div>
           </div>
